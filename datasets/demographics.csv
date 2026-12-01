@@ -1,0 +1,7 @@
+variable,label,type,values,description
+patno,Participant ID,Numeric,,Unique participant identifier.
+age,Age at Baseline (years),Numeric,,Age in years at baseline.
+gen,Sex,Character,Male; Female,Participant sex.
+educ,Education (years),Numeric,,Years of formal education.
+race,Race,Character,White; Asian; Black,Race categories in the sample data.
+site,Study Site,Character,Site A; Site B; Site C,Study site in the sample data.

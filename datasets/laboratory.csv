@@ -1,0 +1,8 @@
+variable,label,type,values,description
+patno,Participant ID,Numeric,,Unique participant identifier.
+visit,Study Visit,Character,BL = Baseline; V02 = Month 6; V04 = Month 12,Scheduled visit in the sample data.
+testname,Laboratory Test Name,Character,Alpha-synuclein,Laboratory test in the sample data.
+result,Laboratory Test Result,Numeric,,Measured laboratory result.
+unit,Measurement Unit,Character,pg/mL,Unit of measurement in the sample data.
+visit_date,Sample Collection Date,Date,,Date of sample collection.
+hemolysis,Hemolysis Index,Numeric,,Hemolysis index for the sample.
