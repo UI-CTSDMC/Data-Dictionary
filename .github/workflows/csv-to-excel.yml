@@ -1,0 +1,134 @@
+name: Convert CSV to Excel
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'datasets/*.csv'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dictionary-export
+  cancel-in-progress: false
+
+jobs:
+  convert:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install openpyxl
+
+      - name: Convert CSV files to Excel
+        shell: python
+        run: |
+          import csv
+          from pathlib import Path
+          from openpyxl import Workbook
+          from openpyxl.styles import Font, PatternFill, Alignment
+          from openpyxl.worksheet.datavalidation import DataValidation
+
+          files = sorted(Path("datasets").glob("*.csv"))
+
+          if not files:
+              raise ValueError("No CSV files found.")
+
+          workbook = Workbook()
+          workbook.remove(workbook.active)
+
+          expected_columns = [
+              "variable", "label", "type", "values", "description"
+          ]
+
+          for file in files:
+              sheet = workbook.create_sheet(title=file.stem)
+
+              with file.open(encoding="utf-8-sig", newline="") as f:
+                  reader = csv.reader(f)
+                  header = next(reader)
+
+                  if header != expected_columns:
+                      raise ValueError(f"Invalid columns in {file.name}")
+
+                  sheet.append(header)
+
+                  for row in reader:
+                      if not any(row):
+                          continue
+
+                      if len(row) != len(expected_columns):
+                          raise ValueError(f"Invalid row in {file.name}")
+
+                      sheet.append(row)
+
+                      for cell in sheet[sheet.max_row]:
+                          cell.data_type = "s"
+
+              # University of Iowa theme
+              for cell in sheet[1]:
+                  cell.fill = PatternFill(
+                      fill_type="solid", fgColor="FFCD00"
+                  )
+                  cell.font = Font(
+                      name="Calibri", bold=True, color="000000"
+                  )
+                  cell.alignment = Alignment(vertical="center")
+
+              sheet.row_dimensions[1].height = 25
+
+              # Column widths
+              widths = {
+                  "A": 25,
+                  "B": 50,
+                  "C": 18,
+                  "D": 45,
+                  "E": 75
+              }
+
+              for column, width in widths.items():
+                  sheet.column_dimensions[column].width = width
+
+              # Freeze header and enable filters
+              sheet.freeze_panes = "A2"
+              sheet.auto_filter.ref = sheet.dimensions
+
+              # Type dropdown
+              validation = DataValidation(
+                  type="list",
+                  formula1='"Numeric,Character,Date"',
+                  allow_blank=True
+              )
+
+              validation.showErrorMessage = True
+              sheet.add_data_validation(validation)
+              validation.add("C2:C1048576")
+
+              print(f"Created sheet: {sheet.title}")
+
+          workbook.save("master_data_dictionary.xlsx")
+
+      - name: Commit updated Excel file
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add master_data_dictionary.xlsx
+
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "Update master data dictionary"
+            git push
+          fi
