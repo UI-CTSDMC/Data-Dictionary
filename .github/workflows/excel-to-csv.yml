@@ -1,0 +1,72 @@
+name: Convert Excel to CSV
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  convert:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install openpyxl
+
+      - name: Convert Excel sheets to CSV
+        run: |
+          import csv
+          from pathlib import Path
+          from openpyxl import load_workbook
+
+          workbook = load_workbook(
+              "master_data_dictionary.xlsx",
+              read_only=True,
+              data_only=True
+          )
+
+          output_dir = Path("datasets")
+          output_dir.mkdir(exist_ok=True)
+
+          for sheet in workbook.worksheets:
+              output_file = output_dir / f"{sheet.title}.csv"
+
+              if output_file.exists():
+                  raise FileExistsError(
+                      f"{output_file} already exists. "
+                      "Import stopped to prevent overwriting."
+                  )
+
+          for sheet in workbook.worksheets:
+              output_file = output_dir / f"{sheet.title}.csv"
+
+              with output_file.open(
+                  "w", encoding="utf-8", newline=""
+              ) as file:
+                  writer = csv.writer(file)
+
+                  for row in sheet.values:
+                      if any(value is not None for value in row):
+                          writer.writerow(row)
+
+              print(f"Created: {output_file}")
+
+          workbook.close()
+        shell: python
+
+      - name: Commit generated CSV files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add datasets/
+          git commit -m "Generate CSV files from master dictionary"
+          git push
