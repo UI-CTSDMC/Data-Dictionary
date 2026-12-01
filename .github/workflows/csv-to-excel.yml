@@ -7,6 +7,7 @@ on:
       - main
     paths:
       - 'datasets/*.csv'
+      - 'data_dictionary_template.xlsx'
 
 permissions:
   contents: write
@@ -31,91 +32,102 @@ jobs:
       - name: Install dependencies
         run: pip install openpyxl
 
-      - name: Convert CSV files to Excel
+      - name: Convert CSV files using Excel template
         shell: python
         run: |
           import csv
+          from copy import copy, deepcopy
           from pathlib import Path
-          from openpyxl import Workbook
-          from openpyxl.styles import Font, PatternFill, Alignment
-          from openpyxl.worksheet.datavalidation import DataValidation
+          from openpyxl import load_workbook
 
           files = sorted(Path("datasets").glob("*.csv"))
 
           if not files:
               raise ValueError("No CSV files found.")
 
-          workbook = Workbook()
-          workbook.remove(workbook.active)
+          workbook = load_workbook(
+              "data_dictionary_template.xlsx"
+          )
+
+          template = workbook["dataset_name"]
 
           expected_columns = [
-              "variable", "label", "type", "values", "description"
+              cell.value for cell in template[1]
           ]
 
           for file in files:
-              sheet = workbook.create_sheet(title=file.stem)
 
-              with file.open(encoding="utf-8-sig", newline="") as f:
+              sheet = workbook.copy_worksheet(template)
+              sheet.title = file.stem
+
+              # Preserve template settings
+              sheet.freeze_panes = template.freeze_panes
+              sheet.auto_filter = deepcopy(template.auto_filter)
+              sheet.data_validations = deepcopy(
+                  template.data_validations
+              )
+              sheet.conditional_formatting = deepcopy(
+                  template.conditional_formatting
+              )
+              sheet.sheet_view.showGridLines = (
+                  template.sheet_view.showGridLines
+              )
+
+              # Read CSV data
+              with file.open(
+                  encoding="utf-8-sig", newline=""
+              ) as f:
+
                   reader = csv.reader(f)
                   header = next(reader)
 
                   if header != expected_columns:
-                      raise ValueError(f"Invalid columns in {file.name}")
+                      raise ValueError(
+                          f"Invalid columns in {file.name}"
+                      )
 
-                  sheet.append(header)
+                  row_number = 2
 
                   for row in reader:
+
                       if not any(row):
                           continue
 
                       if len(row) != len(expected_columns):
-                          raise ValueError(f"Invalid row in {file.name}")
+                          raise ValueError(
+                              f"Invalid row in {file.name}"
+                          )
 
-                      sheet.append(row)
+                      for col_number, value in enumerate(row, 1):
 
-                      for cell in sheet[sheet.max_row]:
-                          cell.data_type = "s"
+                          cell = sheet.cell(
+                              row=row_number,
+                              column=col_number
+                          )
 
-              # University of Iowa theme
-              for cell in sheet[1]:
-                  cell.fill = PatternFill(
-                      fill_type="solid", fgColor="FFCD00"
-                  )
-                  cell.font = Font(
-                      name="Calibri", bold=True, color="000000"
-                  )
-                  cell.alignment = Alignment(vertical="center")
+                          if row_number > template.max_row:
+                              cell._style = copy(
+                                  template.cell(
+                                      row=2,
+                                      column=col_number
+                                  )._style
+                              )
 
-              sheet.row_dimensions[1].height = 25
+                          cell.value = value if value != "" else None
 
-              # Column widths
-              widths = {
-                  "A": 25,
-                  "B": 50,
-                  "C": 18,
-                  "D": 45,
-                  "E": 75
-              }
+                          if value != "":
+                              cell.data_type = "s"
 
-              for column, width in widths.items():
-                  sheet.column_dimensions[column].width = width
+                      row_number += 1
 
-              # Freeze header and enable filters
-              sheet.freeze_panes = "A2"
-              sheet.auto_filter.ref = sheet.dimensions
-
-              # Type dropdown
-              validation = DataValidation(
-                  type="list",
-                  formula1='"Numeric,Character,Date"',
-                  allow_blank=True
-              )
-
-              validation.showErrorMessage = True
-              sheet.add_data_validation(validation)
-              validation.add("C2:C1048576")
+              # Extend type dropdown when necessary
+              for validation in sheet.data_validations.dataValidation:
+                  if validation.type == "list":
+                      validation.add(f"C2:C{max(1000, row_number - 1)}")
 
               print(f"Created sheet: {sheet.title}")
+
+          workbook.remove(template)
 
           workbook.save("master_data_dictionary.xlsx")
 
