@@ -1,0 +1,167 @@
+{
+  "last_updated": "2026-12-02T12:12:06.611445+00:00",
+  "total_datasets": 3,
+  "total_variables": 20,
+  "variables": [
+    {
+      "dataset": "clinical",
+      "variable": "patno",
+      "label": "Participant ID",
+      "type": "Numeric",
+      "values": "",
+      "description": "Unique participant identifier."
+    },
+    {
+      "dataset": "clinical",
+      "variable": "visit",
+      "label": "Study Visit",
+      "type": "Character",
+      "values": "BL = Baseline; V02 = Month 6; V04 = Month 12",
+      "description": "Scheduled visit in the sample data."
+    },
+    {
+      "dataset": "clinical",
+      "variable": "age",
+      "label": "Age at Visit (years)",
+      "type": "Numeric",
+      "values": "",
+      "description": "Age in years at the visit."
+    },
+    {
+      "dataset": "clinical",
+      "variable": "moca",
+      "label": "Montreal Cognitive Assessment (MoCA)",
+      "type": "Numeric",
+      "values": "0-30",
+      "description": "Higher scores indicate better cognition."
+    },
+    {
+      "dataset": "clinical",
+      "variable": "updrs3_score",
+      "label": "MDS-UPDRS Part III Score",
+      "type": "Numeric",
+      "values": "0–132",
+      "description": "Motor examination total score."
+    },
+    {
+      "dataset": "clinical",
+      "variable": "result",
+      "label": "Clinical Assessment Result",
+      "type": "Character",
+      "values": "Normal; Abnormal",
+      "description": "Clinical assessment result."
+    },
+    {
+      "dataset": "clinical",
+      "variable": "visit_date",
+      "label": "Clinical Visit Date",
+      "type": "Date",
+      "values": "",
+      "description": "Date of clinical visit."
+    },
+    {
+      "dataset": "demographics",
+      "variable": "patno",
+      "label": "Participant ID",
+      "type": "Numeric",
+      "values": "",
+      "description": "Unique participant identifier."
+    },
+    {
+      "dataset": "demographics",
+      "variable": "age",
+      "label": "Age at Baseline (years)",
+      "type": "Numeric",
+      "values": "",
+      "description": "Age in years at baseline."
+    },
+    {
+      "dataset": "demographics",
+      "variable": "gen",
+      "label": "Sex",
+      "type": "Character",
+      "values": "Male; Female",
+      "description": "Participant sex."
+    },
+    {
+      "dataset": "demographics",
+      "variable": "educ",
+      "label": "Education (years)",
+      "type": "Numeric",
+      "values": "",
+      "description": "Years of formal education."
+    },
+    {
+      "dataset": "demographics",
+      "variable": "race",
+      "label": "Race",
+      "type": "Character",
+      "values": "White; Asian; Black",
+      "description": "Race categories in the sample data."
+    },
+    {
+      "dataset": "demographics",
+      "variable": "site",
+      "label": "Study Site",
+      "type": "Character",
+      "values": "Site A; Site B; Site C",
+      "description": "Study site in the sample data."
+    },
+    {
+      "dataset": "laboratory",
+      "variable": "patno",
+      "label": "Participant ID",
+      "type": "Numeric",
+      "values": "",
+      "description": "Unique participant identifier."
+    },
+    {
+      "dataset": "laboratory",
+      "variable": "visit",
+      "label": "Study Visit",
+      "type": "Character",
+      "values": "BL = Baseline; V02 = Month 6; V04 = Month 12",
+      "description": "Scheduled visit in the sample data."
+    },
+    {
+      "dataset": "laboratory",
+      "variable": "testname",
+      "label": "Laboratory Test Name",
+      "type": "Character",
+      "values": "Alpha-synuclein",
+      "description": "Laboratory test in the sample data."
+    },
+    {
+      "dataset": "laboratory",
+      "variable": "result",
+      "label": "Laboratory Test Result",
+      "type": "Numeric",
+      "values": "",
+      "description": "Measured laboratory result."
+    },
+    {
+      "dataset": "laboratory",
+      "variable": "unit",
+      "label": "Measurement Unit",
+      "type": "Character",
+      "values": "pg/mL",
+      "description": "Unit of measurement in the sample data."
+    },
+    {
+      "dataset": "laboratory",
+      "variable": "visit_date",
+      "label": "Sample Collection Date",
+      "type": "Date",
+      "values": "",
+      "description": "Date of sample collection."
+    },
+    {
+      "dataset": "laboratory",
+      "variable": "hemolysis",
+      "label": "Hemolysis Index",
+      "type": "Numeric",
+      "values": "",
+      "description": "Hemolysis index for the sample."
+    }
+  ]
+}
