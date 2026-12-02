@@ -41,6 +41,9 @@ jobs:
           from pathlib import Path
           from openpyxl import load_workbook
 
+          docs_dir = Path("docs")
+          docs_dir.mkdir(exist_ok=True)
+
           files = sorted(Path("datasets").glob("*.csv"))
 
           if not files:
@@ -130,14 +133,15 @@ jobs:
 
           workbook.remove(template)
 
-          workbook.save("master_data_dictionary.xlsx")
+          workbook.save(
+              docs_dir / "master_data_dictionary.xlsx"
+          )
 
-      - name: Generate website dictionary files
+      - name: Generate website dictionary JSON
         shell: python
         run: |
           import csv
           import json
-          import shutil
           from pathlib import Path
           from datetime import datetime, timezone
 
@@ -188,23 +192,17 @@ jobs:
                   indent=2
               )
 
-          shutil.copy2(
-              "master_data_dictionary.xlsx",
-              docs_dir / "master_data_dictionary.xlsx"
-          )
-
           print(f"Total datasets: {len(files)}")
           print(f"Total variables: {len(records)}")
-          print("Website dictionary files generated successfully.")
+          print("Website dictionary JSON generated successfully.")
 
       - name: Commit updated dictionary files
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add master_data_dictionary.xlsx
-          git add docs/dictionary.json
           git add docs/master_data_dictionary.xlsx
+          git add docs/dictionary.json
 
           if git diff --cached --quiet; then
             echo "No changes to commit."
