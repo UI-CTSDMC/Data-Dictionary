@@ -1,3 +1,4 @@
+
 name: Convert CSV to Excel
 
 on:
@@ -131,16 +132,83 @@ jobs:
 
           workbook.save("master_data_dictionary.xlsx")
 
-      - name: Commit updated Excel file
+      - name: Generate website dictionary files
+        shell: python
+        run: |
+          import csv
+          import json
+          import shutil
+          from pathlib import Path
+          from datetime import datetime, timezone
+
+          docs_dir = Path("docs")
+          docs_dir.mkdir(exist_ok=True)
+
+          files = sorted(Path("datasets").glob("*.csv"))
+
+          records = []
+
+          for file in files:
+
+              with file.open(
+                  encoding="utf-8-sig", newline=""
+              ) as f:
+
+                  reader = csv.DictReader(f)
+
+                  for row in reader:
+
+                      if not any(row.values()):
+                          continue
+
+                      records.append({
+                          "dataset": file.stem,
+                          "variable": row["variable"],
+                          "label": row["label"],
+                          "type": row["type"],
+                          "values": row["values"],
+                          "description": row["description"]
+                      })
+
+          dictionary = {
+              "last_updated": datetime.now(timezone.utc).isoformat(),
+              "total_datasets": len(files),
+              "total_variables": len(records),
+              "variables": records
+          }
+
+          with (docs_dir / "dictionary.json").open(
+              "w", encoding="utf-8"
+          ) as f:
+
+              json.dump(
+                  dictionary,
+                  f,
+                  ensure_ascii=False,
+                  indent=2
+              )
+
+          shutil.copy2(
+              "master_data_dictionary.xlsx",
+              docs_dir / "master_data_dictionary.xlsx"
+          )
+
+          print(f"Total datasets: {len(files)}")
+          print(f"Total variables: {len(records)}")
+          print("Website dictionary files generated successfully.")
+
+      - name: Commit updated dictionary files
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
           git add master_data_dictionary.xlsx
+          git add docs/dictionary.json
+          git add docs/master_data_dictionary.xlsx
 
           if git diff --cached --quiet; then
             echo "No changes to commit."
           else
-            git commit -m "Update master data dictionary"
+            git commit -m "Update master data dictionary and website files"
             git push
           fi
