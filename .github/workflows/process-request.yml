@@ -1,0 +1,46 @@
+name: Process Dictionary Requests
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  process-request:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check requester authorization
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          REQUESTER: ${{ github.event.issue.user.login }}
+        run: |
+          echo "Requester: $REQUESTER"
+
+          RESPONSE=$(gh api --include \
+            "repos/$REPO/collaborators/$REQUESTER" 2>&1) || true
+
+          STATUS=$(echo "$RESPONSE" | awk '/^HTTP\// {print $2; exit}')
+
+          case "$STATUS" in
+            204)
+              echo "Requester is authorized."
+              ;;
+            404)
+              echo "Requester is not authorized."
+
+              gh issue close "$ISSUE_NUMBER" \
+                --repo "$REPO" \
+                --reason "not planned" \
+                --comment "You are not authorized to submit changes to this data dictionary."
+              ;;
+            *)
+              echo "Authorization could not be verified."
+              exit 1
+              ;;
+          esac
