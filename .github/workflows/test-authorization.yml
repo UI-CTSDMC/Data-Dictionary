@@ -10,7 +10,7 @@ on:
 
 permissions:
   issues: read
-  contents: read
+  contents: write
 
 jobs:
   test-authorization:
@@ -29,6 +29,7 @@ jobs:
 
           echo "Requester: $REQUESTER"
 
-          gh api \
-            "repos/$REPO/collaborators/$REQUESTER/permission" \
-            --jq '{permission, role_name}'
+          echo "Checking collaborator status:"
+
+          gh api --include \
+            "repos/$REPO/collaborators/$REQUESTER"
