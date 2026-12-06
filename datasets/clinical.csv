@@ -1,5 +1,5 @@
 variable,label,type,values,description
-patno,Participant ID,Numeric,,Unique participant identifier.
+patno,Participant Identifier,Numeric,,Unique participant identifier.
 visit,Study Visit,Character,BL = Baseline; V02 = Month 6; V04 = Month 12,Scheduled visit in the sample data.
 age,Age at Visit (years),Numeric,,Age in years at the visit.
 moca,Montreal Cognitive Assessment (MoCA),Numeric,0-30,Higher scores indicate better cognition.
