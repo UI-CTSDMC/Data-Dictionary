@@ -6,3 +6,4 @@ moca,Montreal Cognitive Assessment (MoCA),Numeric,0-30,Higher scores indicate be
 updrs3_score,MDS-UPDRS Part III Score,Numeric,0–132,Motor examination total score.
 result,Clinical Assessment Result,Character,Normal; Abnormal,Clinical assessment result.
 visit_date,Clinical Visit Date,Date,,Date of clinical visit.
+bmi,Body Mass Index,Numeric,,Body mass index in kg/m2.
