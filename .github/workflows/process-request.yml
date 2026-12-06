@@ -12,7 +12,7 @@ concurrency:
 permissions:
   issues: write
   contents: write
-  pull-requests: read
+  pull-requests: write
 
 jobs:
   process-request:
