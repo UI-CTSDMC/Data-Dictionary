@@ -4,22 +4,34 @@ on:
   issues:
     types: [opened]
 
+concurrency:
+  group: dictionary-request-processing
+  queue: max
+  cancel-in-progress: false
+
 permissions:
   issues: write
-  contents: read
+  contents: write
+  pull-requests: write
 
 jobs:
   process-request:
     runs-on: ubuntu-latest
 
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      ISSUE_NUMBER: ${{ github.event.issue.number }}
+      REQUESTER: ${{ github.event.issue.user.login }}
+
     steps:
+
+      # ==========================================
+      # Check requester authorization
+      # ==========================================
+
       - name: Check requester authorization
         id: authorization
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          ISSUE_NUMBER: ${{ github.event.issue.number }}
-          REQUESTER: ${{ github.event.issue.user.login }}
         run: |
           echo "Requester: $REQUESTER"
 
@@ -48,12 +60,21 @@ jobs:
               ;;
           esac
 
+      # ==========================================
+      # Checkout repository
+      # ==========================================
+
       - name: Checkout repository
         if: steps.authorization.outputs.authorized == 'true'
         uses: actions/checkout@v4
         with:
           ref: main
-          persist-credentials: false
+          fetch-depth: 0
+          persist-credentials: true
+
+      # ==========================================
+      # Set up Python
+      # ==========================================
 
       - name: Set up Python
         if: steps.authorization.outputs.authorized == 'true'
@@ -61,16 +82,20 @@ jobs:
         with:
           python-version: '3.12'
 
+      # ==========================================
+      # Validate requests
+      # ==========================================
+
       - name: Validate dictionary requests
         if: steps.authorization.outputs.authorized == 'true'
         run: python scripts/validate_requests.py
 
+      # ==========================================
+      # Report validation results
+      # ==========================================
+
       - name: Report validation results
         if: steps.authorization.outputs.authorized == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          ISSUE_NUMBER: ${{ github.event.issue.number }}
         run: |
           python - <<'PY'
           import json
@@ -101,15 +126,8 @@ jobs:
               dataset = safe(request.get("dataset", "Unknown"))
               variable = safe(request.get("variable", "Unknown"))
 
-              status = (
-                  "Valid" if result["status"] == "valid"
-                  else "Invalid"
-              )
-
-              symbol = (
-                  "✅" if result["status"] == "valid"
-                  else "❌"
-              )
+              status = "Valid" if result["status"] == "valid" else "Invalid"
+              symbol = "✅" if result["status"] == "valid" else "❌"
 
               lines.extend([
                   f"### {index}. {action} — {dataset} / {variable}",
@@ -132,3 +150,85 @@ jobs:
           gh issue comment "$ISSUE_NUMBER" \
             --repo "$REPO" \
             --body-file validation_comment.md
+
+      # ==========================================
+      # Create pull requests
+      # ==========================================
+
+      - name: Create dictionary pull requests
+        if: steps.authorization.outputs.authorized == 'true'
+        run: python scripts/create_pull_requests.py
+
+      # ==========================================
+      # Report pull request results
+      # ==========================================
+
+      - name: Report pull request results
+        if: steps.authorization.outputs.authorized == 'true'
+        run: |
+          python - <<'PY'
+          import json
+          import html
+
+          with open("pull_request_results.json", encoding="utf-8") as file:
+              report = json.load(file)
+
+          def safe(value):
+              return html.escape(str(value)).replace("@", "&#64;").replace("`", "&#96;")
+
+          lines = [
+              "## Pull Request Results",
+              "",
+              f"- Total requests: {report['total']}",
+              f"- Pull requests created: {report['created']}",
+              f"- Pull requests recovered: {report['recovered']}",
+              f"- Existing pull requests: {report['existing']}",
+              f"- Invalid requests: {report['invalid']}",
+              f"- Failed requests: {report['failed']}",
+              ""
+          ]
+
+          for index, result in enumerate(report["results"], 1):
+
+              action = safe(result.get("action", "Unknown")).upper()
+              dataset = safe(result.get("dataset", "Unknown"))
+              variable = safe(result.get("variable", "Unknown"))
+              status = result["status"]
+
+              lines.extend([
+                  f"### {index}. {action} — {dataset} / {variable}",
+                  ""
+              ])
+
+              if status == "created":
+                  lines.append("✅ **Pull request created.**")
+                  lines.append(f"- Pull request: {result['url']}")
+
+              elif status == "recovered":
+                  lines.append("✅ **Pull request successfully recovered.**")
+                  lines.append(f"- Pull request: {result['url']}")
+
+              elif status == "existing":
+                  lines.append("ℹ️ **This request has already been processed.**")
+                  lines.append(f"- Pull request: {result['url']}")
+                  lines.append(f"- Current state: {safe(result.get('state', 'Unknown'))}")
+
+              elif status == "invalid":
+                  lines.append("❌ **Request is invalid.**")
+
+                  for error in result.get("errors", []):
+                      lines.append(f"- Error: {safe(error)}")
+
+              elif status == "failed":
+                  lines.append("❌ **Pull request was not created.**")
+                  lines.append(f"- Reason: {safe(result.get('error', 'Unknown error'))}")
+
+              lines.append("")
+
+          with open("pull_request_comment.md", "w", encoding="utf-8") as file:
+              file.write("\n".join(lines))
+          PY
+
+          gh issue comment "$ISSUE_NUMBER" \
+            --repo "$REPO" \
+            --body-file pull_request_comment.md
