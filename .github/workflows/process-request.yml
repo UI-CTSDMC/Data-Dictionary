@@ -14,6 +14,7 @@ jobs:
 
     steps:
       - name: Check requester authorization
+        id: authorization
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
@@ -30,9 +31,11 @@ jobs:
           case "$STATUS" in
             204)
               echo "Requester is authorized."
+              echo "authorized=true" >> "$GITHUB_OUTPUT"
               ;;
             404)
               echo "Requester is not authorized."
+              echo "authorized=false" >> "$GITHUB_OUTPUT"
 
               gh issue close "$ISSUE_NUMBER" \
                 --repo "$REPO" \
@@ -44,3 +47,88 @@ jobs:
               exit 1
               ;;
           esac
+
+      - name: Checkout repository
+        if: steps.authorization.outputs.authorized == 'true'
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Set up Python
+        if: steps.authorization.outputs.authorized == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Validate dictionary requests
+        if: steps.authorization.outputs.authorized == 'true'
+        run: python scripts/validate_requests.py
+
+      - name: Report validation results
+        if: steps.authorization.outputs.authorized == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          python - <<'PY'
+          import json
+          import html
+
+          with open("validation_results.json", encoding="utf-8") as file:
+              report = json.load(file)
+
+          def safe(value):
+              return html.escape(str(value)).replace("@", "&#64;").replace("`", "&#96;")
+
+          lines = [
+              "## Request Validation Results",
+              "",
+              f"- Total requests: {report['total']}",
+              f"- Valid requests: {report['valid']}",
+              f"- Invalid requests: {report['invalid']}",
+              ""
+          ]
+
+          for index, result in enumerate(report["results"], 1):
+              request = result["request"]
+
+              if not isinstance(request, dict):
+                  request = {}
+
+              action = safe(request.get("action", "Unknown")).upper()
+              dataset = safe(request.get("dataset", "Unknown"))
+              variable = safe(request.get("variable", "Unknown"))
+
+              status = (
+                  "Valid" if result["status"] == "valid"
+                  else "Invalid"
+              )
+
+              symbol = (
+                  "✅" if result["status"] == "valid"
+                  else "❌"
+              )
+
+              lines.extend([
+                  f"### {index}. {action} — {dataset} / {variable}",
+                  f"{symbol} **{status}**",
+                  ""
+              ])
+
+              for error in result["errors"]:
+                  lines.append(f"- Error: {safe(error)}")
+
+              for warning in result["warnings"]:
+                  lines.append(f"- ⚠️ Warning: {safe(warning)}")
+
+              lines.append("")
+
+          with open("validation_comment.md", "w", encoding="utf-8") as file:
+              file.write("\n".join(lines))
+          PY
+
+          gh issue comment "$ISSUE_NUMBER" \
+            --repo "$REPO" \
+            --body-file validation_comment.md
