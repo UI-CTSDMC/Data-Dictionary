@@ -87,8 +87,16 @@ jobs:
       # ==========================================
 
       - name: Validate dictionary requests
+        id: validation
         if: steps.authorization.outputs.authorized == 'true'
         run: python scripts/validate_requests.py
+
+      - name: Report validation failure
+        if: ${{ failure() && steps.validation.outcome == 'failure' }}
+        run: |
+          gh issue comment "$ISSUE_NUMBER" \
+            --repo "$REPO" \
+            --body "❌ **Request validation could not be completed.** Please check the request format and submit a new request. If the problem persists, contact the dictionary administrator. No pull requests were created."
 
       # ==========================================
       # Report validation results
