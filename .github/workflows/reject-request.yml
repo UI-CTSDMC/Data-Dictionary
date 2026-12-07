@@ -1,0 +1,70 @@
+name: Reject Dictionary Request
+
+on:
+  pull_request_review:
+    types: [submitted]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+jobs:
+  reject-request:
+    if: >-
+      github.event.review.state == 'changes_requested' &&
+      github.event.pull_request.state == 'open' &&
+      github.event.pull_request.user.login == 'github-actions[bot]' &&
+      startsWith(github.event.pull_request.head.ref, 'dictionary-request/')
+
+    runs-on: ubuntu-latest
+
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      REVIEWER: ${{ github.event.review.user.login }}
+      REVIEW_URL: ${{ github.event.review.html_url }}
+
+    steps:
+      - name: Reject dictionary request
+        run: |
+          PERMISSION=$(gh api \
+            "repos/$REPO/collaborators/$REVIEWER/permission" \
+            --jq '.permission')
+
+          case "$PERMISSION" in
+            admin|maintain|write) ;;
+            *) exit 0 ;;
+          esac
+
+          ISSUE_NUMBER=$(gh pr view "$PR_NUMBER" \
+            --repo "$REPO" --json body --jq '.body' |
+            python -c '
+          import re, json, sys
+
+          body = sys.stdin.read()
+
+          matches = re.findall(
+              r"<!-- DICTIONARY_REQUEST_METADATA:\s*([\s\S]*?)\s*-->",
+              body
+          )
+
+          if len(matches) != 1:
+              sys.exit("Invalid request metadata.")
+
+          metadata = json.loads(matches[0])
+
+          if metadata.get("schema_version") != 1:
+              sys.exit("Invalid metadata version.")
+
+          print(int(metadata["issue_number"]))
+          ')
+
+          gh pr close "$PR_NUMBER" \
+            --repo "$REPO" \
+            --comment "Request rejected by @$REVIEWER. [Review details]($REVIEW_URL)."
+
+          gh issue comment "$ISSUE_NUMBER" \
+            --repo "$REPO" \
+            --body "❌ **Request rejected.** Pull request #$PR_NUMBER was closed following review by @$REVIEWER. [Review details]($REVIEW_URL). No dictionary changes were applied."
