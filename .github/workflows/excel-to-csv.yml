@@ -28,11 +28,11 @@ jobs:
           from pathlib import Path
           from openpyxl import load_workbook
 
-         workbook = load_workbook(
-                "docs/master_data_dictionary.xlsx",
-                read_only=True,
-                data_only=True
-            )
+          workbook = load_workbook(
+              "docs/master_data_dictionary.xlsx",
+              read_only=True,
+              data_only=True
+          )
 
           output_dir = Path("datasets")
           output_dir.mkdir(exist_ok=True)
