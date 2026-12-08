@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-08T14:05:58Z",
+  "last_updated": "2026-12-08T14:59:36Z",
   "total_datasets": 3,
   "total_variables": 21,
   "variables": [
@@ -62,7 +62,7 @@
     {
       "dataset": "clinical",
       "variable": "test_approval",
-      "label": "Automatic Approval Test",
+      "label": "Updated Approval Test",
       "type": "Numeric",
       "values": "",
       "description": "Test variable for automatic approval."
