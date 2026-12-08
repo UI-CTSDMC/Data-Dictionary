@@ -1,0 +1,144 @@
+name: Approve Dictionary Request
+
+on:
+  pull_request_review:
+    types: [submitted]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: dictionary-approval-processing
+  queue: max
+  cancel-in-progress: false
+
+jobs:
+  approve-request:
+
+    if: >-
+      github.event.review.state == 'approved' &&
+      github.event.pull_request.state == 'open' &&
+      github.event.pull_request.user.login == 'github-actions[bot]' &&
+      startsWith(github.event.pull_request.head.ref, 'dictionary-request/')
+
+    runs-on: ubuntu-latest
+
+    outputs:
+      merged: ${{ steps.approve.outputs.merged }}
+      issue_number: ${{ steps.approve.outputs.issue_number }}
+
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      REVIEWER: ${{ github.event.review.user.login }}
+      REVIEW_URL: ${{ github.event.review.html_url }}
+      REVIEW_ID: ${{ github.event.review.id }}
+      REVIEW_SHA: ${{ github.event.review.commit_id }}
+
+    steps:
+
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Configure Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Validate and merge approved request
+        id: approve
+        run: python scripts/approve_request.py
+
+      - name: Report approval processing failure
+        if: failure()
+        env:
+          ISSUE_NUMBER: ${{ steps.approve.outputs.issue_number }}
+        run: |
+          MESSAGE="⚠️ Automatic approval processing encountered an error. Please check the workflow logs and the current pull request status."
+
+          gh pr comment "$PR_NUMBER" \
+            --repo "$REPO" \
+            --body "$MESSAGE"
+
+          if [[ -n "$ISSUE_NUMBER" ]]; then
+            gh issue comment "$ISSUE_NUMBER" \
+              --repo "$REPO" \
+              --body "$MESSAGE"
+          fi
+
+  export-dictionary:
+
+    needs: approve-request
+
+    if: >-
+      always() &&
+      needs.approve-request.outputs.merged == 'true'
+
+    uses: ./.github/workflows/csv-to-excel.yml
+
+    with:
+      called_from_approval: true
+
+    permissions:
+      contents: write
+
+  report-export:
+
+    needs:
+      - approve-request
+      - export-dictionary
+
+    if: >-
+      always() &&
+      needs.approve-request.outputs.merged == 'true'
+
+    runs-on: ubuntu-latest
+
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      ISSUE_NUMBER: ${{ needs.approve-request.outputs.issue_number }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      EXPORT_RESULT: ${{ needs.export-dictionary.result }}
+
+    steps:
+
+      - name: Report dictionary export status
+        run: |
+          if [[ "$EXPORT_RESULT" == "success" ]]; then
+
+            MESSAGE="✅ **Dictionary export completed.**
+
+          Pull request #$PR_NUMBER was merged successfully.
+
+          - Master Excel file updated.
+          - Website dictionary JSON updated."
+
+          else
+
+            MESSAGE="⚠️ **Dictionary export failed.**
+
+          Pull request #$PR_NUMBER was merged successfully, but Excel and JSON generation did not complete successfully.
+
+          Please rerun the Convert CSV to Excel workflow."
+
+          fi
+
+          gh issue comment "$ISSUE_NUMBER" \
+            --repo "$REPO" \
+            --body "$MESSAGE"
+
+          gh pr comment "$PR_NUMBER" \
+            --repo "$REPO" \
+            --body "$MESSAGE"
