@@ -1,7 +1,7 @@
 {
-  "last_updated": "2026-12-08T16:54:09Z",
+  "last_updated": "2026-12-08T17:26:04Z",
   "total_datasets": 3,
-  "total_variables": 21,
+  "total_variables": 20,
   "variables": [
     {
       "dataset": "clinical",
@@ -58,14 +58,6 @@
       "type": "Date",
       "values": "",
       "description": "Date of clinical visit."
-    },
-    {
-      "dataset": "clinical",
-      "variable": "a_variable",
-      "label": "A Variable",
-      "type": "Numeric",
-      "values": "",
-      "description": ""
     },
     {
       "dataset": "demographics",
