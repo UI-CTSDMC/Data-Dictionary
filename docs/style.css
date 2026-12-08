@@ -1,0 +1,1593 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+/* Global settings */
+
+:root {
+    --iowa-gold: #FFCD00;
+    --header-black: #151515;
+    --text-primary: #24272C;
+    --text-secondary: #687382;
+    --border-color: #E2E5E9;
+    --background: #FFFFFF;
+    --table-header: #F4F5F7;
+    --hover-background: #FAFBFC;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    color: var(--text-primary);
+    background: var(--background);
+}
+
+button,
+input,
+select {
+    font-family: inherit;
+}
+
+button,
+select {
+    cursor: pointer;
+}
+
+button:disabled {
+    cursor: default;
+}
+
+
+/* Header */
+
+.site-header {
+    background: var(--header-black);
+    color: #FFFFFF;
+    box-shadow: 0 3px 1px var(--iowa-gold);
+}
+
+.header-content {
+    width: 100%;
+    min-height: 76px;
+    padding: 16px 3%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 30px;
+}
+
+.branding {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    white-space: nowrap;
+}
+
+.iowa-logo {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -1px;
+    color: var(--iowa-gold);
+}
+
+.brand-divider {
+    width: 1px;
+    height: 28px;
+    background: #454545;
+}
+
+.department {
+    font-size: 17px;
+    font-weight: 500;
+}
+
+.header-nav {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+}
+
+.header-nav a {
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 0.15s ease;
+}
+
+.header-nav a:hover {
+    color: var(--iowa-gold);
+}
+
+.excel-link {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.excel-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 26px;
+    border-radius: 3px;
+    background: #217346;
+    color: #FFFFFF;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.last-updated {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding-left: 24px;
+    border-left: 1px solid #454545;
+    white-space: nowrap;
+}
+
+.last-updated span:first-child {
+    font-size: 11px;
+    color: #A7ADB5;
+}
+
+.last-updated span:last-child {
+    font-size: 12px;
+    color: #FFFFFF;
+}
+
+
+/* Main content */
+
+.container {
+    flex: 1;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 40px 3%;
+}
+
+.page-heading {
+    margin-bottom: 34px;
+}
+
+.page-heading h1 {
+    margin: 0 0 12px;
+    font-size: 30px;
+    font-weight: 500;
+    letter-spacing: -1.2px;
+    color: #111111;
+}
+
+.page-heading p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+}
+
+
+/* Search and filters */
+
+.dictionary-controls {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 28px;
+    margin-bottom: 26px;
+}
+
+.search-group {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+    gap: 10px;
+}
+
+.search-group input {
+    flex: 1;
+    min-width: 0;
+    height: 42px;
+    padding: 0 14px;
+    font-size: 14px;
+    color: var(--text-primary);
+    background: #FFFFFF;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    outline: none;
+}
+
+.search-group input::placeholder {
+    color: #929BA7;
+}
+
+.search-group input:focus,
+.filter select:focus,
+.page-size-control select:focus {
+    border-color: #9DA5AE;
+    outline: none;
+}
+
+#search-button {
+    height: 42px;
+    min-width: 100px;
+    padding: 0 20px;
+    border: 1px solid var(--iowa-gold);
+    border-radius: 6px;
+    background: var(--iowa-gold);
+    color: #151515;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+#search-button:hover {
+    background: #F2C200;
+}
+
+.filter-group {
+    display: flex;
+    align-items: flex-end;
+    gap: 16px;
+}
+
+.filter {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.filter label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
+.filter select {
+    min-width: 170px;
+    max-width: 100%;
+    height: 42px;
+    padding: 0 12px;
+    font-size: 14px;
+    color: var(--text-primary);
+    background: #FFFFFF;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+}
+
+#clear-filters {
+    height: 42px;
+    padding: 0 18px;
+    font-size: 14px;
+    white-space: nowrap;
+    color: var(--text-secondary);
+    background: #FFFFFF;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+}
+
+#clear-filters:hover {
+    background: var(--hover-background);
+}
+
+
+/* Table information */
+
+.dictionary-section {
+    width: 100%;
+    min-width: 0;
+}
+
+.table-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 12px;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.result-info {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+#loading-status {
+    color: var(--text-secondary);
+}
+
+.page-size-control {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.page-size-control label {
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.page-size-control select {
+    height: 34px;
+    padding: 0 10px;
+    font-size: 13px;
+    color: var(--text-primary);
+    background: #FFFFFF;
+    border: 1px solid var(--border-color);
+    border-radius: 5px;
+}
+
+
+/* Dictionary table */
+
+.table-wrapper {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--border-color);
+    border-radius: 7px;
+}
+
+#dictionary-table {
+    width: max-content;
+    min-width: 100%;
+    border-collapse: collapse;
+    table-layout: auto;
+    text-align: left;
+}
+
+#dictionary-table th {
+    padding: 14px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: left;
+    white-space: nowrap;
+    color: var(--text-primary);
+    background: var(--table-header);
+    border-bottom: 1px solid var(--border-color);
+}
+
+#dictionary-table td {
+    padding: 14px 20px;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.5;
+    vertical-align: middle;
+    white-space: nowrap;
+    overflow-wrap: normal;
+    word-break: normal;
+    border-bottom: 1px solid var(--border-color);
+}
+
+#dictionary-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+#dictionary-table tbody tr:hover {
+    background: var(--hover-background);
+}
+
+
+/* Column appearance */
+
+#dictionary-table td:nth-child(2) {
+    font-weight: 500;
+    color: #18202A;
+}
+
+#dictionary-table td:nth-child(1),
+#dictionary-table td:nth-child(4),
+#dictionary-table td:nth-child(5),
+#dictionary-table td:nth-child(6) {
+    color: var(--text-secondary);
+}
+
+#dictionary-table td.empty-state {
+    padding: 45px 20px;
+    text-align: center;
+    color: var(--text-secondary);
+    white-space: normal;
+}
+
+
+/* Pagination */
+
+.pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 22px;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.pagination-buttons,
+#page-numbers {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.pagination-buttons button {
+    min-width: 34px;
+    height: 34px;
+    padding: 0 11px;
+    font-size: 13px;
+    color: var(--text-primary);
+    background: #FFFFFF;
+    border: 1px solid var(--border-color);
+    border-radius: 5px;
+}
+
+.pagination-buttons button:hover:not(:disabled) {
+    background: var(--hover-background);
+}
+
+.pagination-buttons button.active,
+.pagination-buttons button.active:hover {
+    color: #151515;
+    background: var(--iowa-gold);
+    border-color: var(--iowa-gold);
+    font-weight: 600;
+}
+
+.pagination-buttons button:disabled {
+    opacity: 0.4;
+}
+
+.pagination-ellipsis {
+    padding: 0 5px;
+}
+
+
+/* Footer */
+
+.site-footer {
+    margin-top: auto;
+    padding: 24px 3%;
+    border-top: 1px solid var(--border-color);
+    text-align: center;
+    font-size: 12px;
+    line-height: 1.6;
+    color: #89929D;
+}
+
+
+/* Responsive layout */
+
+@media (max-width: 1100px) {
+
+    .dictionary-controls {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 20px;
+    }
+
+    .search-group {
+        width: 100%;
+    }
+
+    .filter-group {
+        flex-wrap: wrap;
+    }
+
+    .filter {
+        flex: 1;
+    }
+
+    .filter select {
+        width: 100%;
+    }
+
+}
+
+@media (max-width: 850px) {
+
+    .header-content {
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .header-nav {
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .container {
+        padding: 30px 3%;
+    }
+
+    .page-heading h1 {
+        font-size: 27px;
+    }
+
+    #dictionary-table th,
+    #dictionary-table td {
+        padding: 14px 16px;
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    .header-content {
+        padding: 18px 4%;
+    }
+
+    .header-nav {
+        gap: 16px;
+    }
+
+    .last-updated {
+        padding-left: 12px;
+    }
+
+    .container {
+        padding: 25px 4%;
+    }
+
+    .filter-group {
+        gap: 12px;
+    }
+
+    .filter {
+        min-width: 120px;
+    }
+
+    .filter select {
+        min-width: 0;
+    }
+
+    #clear-filters {
+        width: 100%;
+    }
+
+    #search-button {
+        min-width: 80px;
+    }
+
+    .pagination {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+}
+
+
+/* ==========================================================
+   R & SAS EXAMPLES PAGE
+========================================================== */
+
+
+/* Header */
+
+.examples-page .site-header {
+    box-shadow: 0 3px 1px var(--iowa-gold);
+}
+
+.examples-page .home-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #FFFFFF;
+    color: #151515;
+    padding: 9px 16px;
+    border-radius: 8px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.examples-page .home-link:hover {
+    background: #FFF3C4;
+    color: #151515;
+}
+
+
+/* Page introduction */
+
+.examples-page .examples-intro {
+    color: #687382;
+    line-height: 1.65;
+    margin: 8px 0 28px;
+    max-width: 1100px;
+}
+
+
+/* Collapsible function sections */
+
+.examples-page .example-section {
+    border: 1px solid #DFE3E8;
+    border-radius: 12px;
+    background: #FFFFFF;
+    margin-bottom: 18px;
+    overflow: hidden;
+}
+
+.examples-page .function-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 22px 26px;
+    cursor: pointer;
+    list-style: none;
+    background: #FAFAFA;
+    transition: background 0.15s ease;
+}
+
+.examples-page .function-summary::-webkit-details-marker {
+    display: none;
+}
+
+.examples-page .function-summary::marker {
+    content: "";
+}
+
+.examples-page .function-summary:hover {
+    background: #F5F5F5;
+}
+
+.examples-page .function-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.examples-page .function-info h2 {
+    font-size: 21px;
+    font-weight: 600;
+    letter-spacing: -0.5px;
+    margin: 0 0 7px;
+    overflow-wrap: anywhere;
+}
+
+.examples-page .function-info p {
+    color: #687382;
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.examples-page .chevron {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    color: #687382;
+    transition: transform 0.2s ease;
+}
+
+.examples-page .example-section[open] .chevron {
+    transform: rotate(180deg);
+}
+
+.examples-page .example-section[open] .function-summary {
+    border-bottom: 1px solid #DFE3E8;
+}
+
+
+/* Example cases */
+
+.examples-page .cases {
+    min-width: 0;
+    padding: 24px 26px;
+    display: grid;
+    gap: 24px;
+}
+
+.examples-page .example-case {
+    min-width: 0;
+}
+
+.examples-page .example-case + .example-case {
+    border-top: 1px solid #E1E4E8;
+    padding-top: 24px;
+}
+
+.examples-page .example-case h3 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0 0 6px;
+}
+
+.examples-page .case-description {
+    color: #687382;
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 0 0 14px;
+}
+
+
+/* R and SAS code panels */
+
+.examples-page .code-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.examples-page .code-panel {
+    min-width: 0;
+    background: #F0F1F3;
+    border-radius: 8px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.examples-page .code-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #FFF0BD;
+    padding: 9px 15px;
+    color: #151515;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.examples-page pre {
+    margin: 0;
+    padding: 18px;
+    overflow: auto;
+    white-space: pre;
+    font-family: Consolas, Monaco, monospace;
+    font-size: 15px;
+    line-height: 1.65;
+    color: #20242A;
+    tab-size: 2;
+}
+
+.examples-page pre code {
+    font-family: inherit;
+    font-size: inherit;
+}
+
+.examples-page .not-applicable {
+    padding: 18px;
+    color: #687382;
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+
+/* Copy button */
+
+.examples-page .copy-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: none;
+    background: transparent;
+    color: #24272C;
+    font-family: inherit;
+    font-size: 13px;
+    padding: 4px 7px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.examples-page .copy-button:hover {
+    background: #FFE59A;
+}
+
+.examples-page .copy-button:focus-visible,
+.examples-page .function-summary:focus-visible,
+.examples-page a:focus-visible {
+    outline: 2px solid #947500;
+    outline-offset: -2px;
+}
+
+
+/* Responsive examples page */
+
+@media (max-width: 850px) {
+
+    .examples-page .function-summary {
+        padding: 18px 20px;
+    }
+
+    .examples-page .cases {
+        padding: 20px;
+    }
+
+    .examples-page .code-pair {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .examples-page pre {
+        font-size: 14px;
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    .examples-page .function-summary {
+        padding: 16px;
+    }
+
+    .examples-page .function-info h2 {
+        font-size: 18px;
+    }
+
+    .examples-page .cases {
+        padding: 16px;
+    }
+
+    .examples-page .department {
+        white-space: normal;
+    }
+
+    .examples-page .branding {
+        gap: 10px;
+    }
+
+    .examples-page .header-content {
+        gap: 12px;
+    }
+
+}
+
+
+/* ==========================================================
+   DICTIONARY COLUMN SORTING AND FILTERING
+========================================================== */
+
+
+/* Column filter button */
+
+#dictionary-table .column-filter-button {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+    gap: 3px;
+    margin-left: 8px;
+    padding: 2px 4px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--text-secondary);
+}
+
+#dictionary-table .column-filter-button:hover,
+#dictionary-table .column-filter-button.is-filtered,
+#dictionary-table .column-filter-button.is-sorted {
+    background: var(--iowa-gold);
+    color: var(--header-black);
+}
+
+
+/* Column filter menu */
+
+.column-filter-menu {
+    position: fixed;
+    z-index: 1000;
+    width: 300px;
+    max-width: calc(100vw - 16px);
+    max-height: calc(100vh - 16px);
+    overflow: auto;
+    padding: 12px;
+    background: var(--background);
+    border: 1px solid var(--border-color);
+    border-radius: 7px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
+    font-size: 13px;
+}
+
+
+/* Sorting and filtering options */
+
+.column-filter-menu button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 8px;
+    background: #FFFFFF;
+    color: var(--text-primary);
+    border: 0;
+    border-radius: 4px;
+    font-size: 13px;
+}
+
+.column-filter-menu button:hover {
+    background: var(--hover-background);
+}
+
+
+/* Column search */
+
+.column-filter-menu input[type="search"] {
+    width: 100%;
+    padding: 8px;
+    margin: 8px 0;
+    border: 1px solid var(--border-color);
+    border-radius: 5px;
+}
+
+
+/* Column value checkboxes */
+
+.column-filter-menu label {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    padding: 5px 2px;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+
+.column-filter-menu input[type="checkbox"] {
+    flex-shrink: 0;
+    accent-color: var(--iowa-gold);
+}
+
+
+/* Scrollable column values */
+
+.column-filter-values {
+    max-height: 210px;
+    overflow: auto;
+    border-top: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--border-color);
+    padding: 5px 0;
+}
+
+
+/* Filter action buttons */
+
+.column-filter-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.column-filter-actions button {
+    width: auto;
+    text-align: center;
+    border: 1px solid var(--border-color);
+    padding: 7px 14px;
+}
+
+
+/* Apply filter button */
+
+.column-filter-actions .column-filter-apply,
+.column-filter-actions .column-filter-apply:hover {
+    background: var(--iowa-gold);
+    border-color: var(--iowa-gold);
+    color: var(--header-black);
+}
+
+.search-group {
+    align-items: flex-end;
+}
+
+.search-field {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    gap: 8px;
+}
+
+.search-field label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
+.search-field input {
+    width: 100%;
+    flex: none;
+}
+
+
+/* ==========================================================
+   DICTIONARY EDIT FORM
+========================================================== */
+
+
+/* Edit button */
+
+#dictionary-table .edit-variable-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    vertical-align: middle;
+    margin-left: 10px;
+    padding: 5px;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--text-secondary);
+}
+
+#dictionary-table .edit-variable-button:hover {
+    background: var(--iowa-gold);
+    color: var(--header-black);
+}
+
+
+/* Edit dialog */
+
+.edit-dialog {
+    width: 600px;
+    max-width: calc(100vw - 32px);
+    max-height: calc(100vh - 40px);
+    padding: 30px;
+    overflow-y: auto;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    background: var(--background);
+    color: var(--text-primary);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+}
+
+.edit-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.35);
+}
+
+
+/* Form header */
+
+.edit-header {
+    padding-bottom: 18px;
+    margin-bottom: 22px;
+    border-bottom: 3px solid var(--iowa-gold);
+}
+
+.edit-header h2 {
+    margin: 0 0 8px;
+    font-size: 23px;
+    font-weight: 600;
+    letter-spacing: -0.5px;
+}
+
+.edit-header p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+
+/* Form layout */
+
+.edit-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.edit-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-bottom: 17px;
+}
+
+.edit-field label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
+
+/* Form inputs */
+
+.edit-field input,
+.edit-field select,
+.edit-field textarea {
+    width: 100%;
+    min-width: 0;
+    padding: 10px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background: #FFFFFF;
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.edit-field textarea {
+    resize: vertical;
+}
+
+.edit-field input[readonly] {
+    background: var(--table-header);
+    color: var(--text-secondary);
+}
+
+.edit-field input:focus,
+.edit-field select:focus,
+.edit-field textarea:focus {
+    outline: none;
+    border-color: #9DA5AE;
+}
+
+
+/* Form note */
+
+.edit-note {
+    margin: 4px 0 20px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+}
+
+
+/* Form buttons */
+
+.edit-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border-color);
+}
+
+.edit-actions button {
+    padding: 11px 18px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+#edit-cancel {
+    background: #FFFFFF;
+    color: var(--text-secondary);
+    border: 1px solid var(--border-color);
+}
+
+#edit-submit {
+    background: var(--iowa-gold);
+    color: var(--header-black);
+    border: 1px solid var(--iowa-gold);
+}
+
+#edit-submit:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+
+/* Responsive edit form */
+
+@media (max-width: 480px) {
+
+    .edit-dialog {
+        padding: 20px;
+    }
+
+    .edit-grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+}
+
+
+/* Align edit buttons vertically */
+
+#dictionary-table td:nth-child(2) {
+    position: relative;
+    padding-right: 48px;
+}
+
+#dictionary-table .edit-variable-button {
+    margin-left: 0;
+    margin-right: 8px;
+}
+
+
+/* ==========================================================
+   ADD AND DELETE VARIABLE
+========================================================== */
+
+
+/* Page heading */
+
+.heading-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+
+/* Add variable button */
+
+#add-variable {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 18px;
+    border: 1px solid var(--iowa-gold);
+    border-radius: 6px;
+    background: var(--iowa-gold);
+    color: var(--header-black);
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+#add-variable:hover:not(:disabled) {
+    background: #F2C200;
+}
+
+#add-variable:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+
+/* Actions column */
+
+#dictionary-table .actions-column {
+    text-align: center;
+}
+
+
+/* Delete variable button */
+
+#dictionary-table .delete-variable-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    vertical-align: middle;
+    padding: 5px;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--text-secondary);
+}
+
+#dictionary-table .delete-variable-button:hover {
+    background: #FCE8E8;
+    color: #B42318;
+}
+
+
+/* Variable column spacing */
+
+#dictionary-table td:nth-child(2) {
+    padding-right: 20px;
+}
+
+
+/* Hidden form elements */
+
+.edit-dialog [hidden] {
+    display: none !important;
+}
+
+
+/* Delete confirmation notice */
+
+#delete-notice {
+    padding: 14px 16px;
+    margin-bottom: 20px;
+    border: 1px solid #E8CACA;
+    border-radius: 6px;
+    background: #FFF7F7;
+    color: #9B3030;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+#delete-notice p {
+    margin: 0;
+}
+
+
+/* Validation message */
+
+.edit-error {
+    margin: 0 0 16px;
+    color: #B42318;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+#dictionary-table .actions-column {
+    text-align: center;
+    white-space: nowrap;
+}
+
+#dictionary-table .actions-column .edit-variable-button {
+    margin: 0 12px 0 0;
+}
+
+#dictionary-table .actions-column .delete-variable-button {
+    margin: 0;
+}
+
+
+/* ==========================================================
+   PENDING CHANGES
+========================================================== */
+
+.heading-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+#pending-changes {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 11px 18px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background: #FFFFFF;
+    color: var(--text-primary);
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+#pending-changes:hover:not(:disabled) {
+    background: var(--hover-background);
+}
+
+#pending-changes:disabled {
+    opacity: 0.45;
+}
+
+#pending-dialog {
+    width: 900px;
+}
+
+#pending-list {
+    max-height: 55vh;
+    overflow: auto;
+}
+
+.pending-item {
+    padding: 15px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.pending-item-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.pending-item-title {
+    font-size: 14px;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+.pending-item-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.pending-item-controls button {
+    padding: 6px 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 5px;
+    background: #FFFFFF;
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+.pending-item-controls button:hover {
+    background: var(--hover-background);
+}
+
+.pending-item details {
+    margin-top: 10px;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.pending-item summary {
+    cursor: pointer;
+}
+
+.pending-item pre {
+    padding: 12px;
+    background: var(--table-header);
+    border-radius: 5px;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.pending-empty {
+    padding: 30px 0;
+    text-align: center;
+    color: var(--text-secondary);
+}
+
+#pending-status {
+    margin-top: 18px;
+}
+
+.pending-actions {
+    flex-wrap: wrap;
+}
+
+#pending-submit {
+    background: var(--iowa-gold);
+    border-color: var(--iowa-gold);
+    color: var(--header-black);
+}
+
+#pending-dialog button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+
+/* ==========================================================
+   DICTIONARY TABLE TOOLBAR
+========================================================== */
+
+.dictionary-section .table-info {
+    padding-top: 14px;
+    margin-bottom: 16px;
+    border-top: 1px solid var(--border-color);
+}
+
+.table-info-right {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 24px;
+    margin-left: auto;
+}
+
+.table-info-right .page-size-control {
+    padding-left: 24px;
+    border-left: 1px solid var(--border-color);
+}
+
+@media (max-width: 600px) {
+
+    .table-info-right {
+        margin-left: 0;
+        gap: 12px;
+    }
+
+    .table-info-right .page-size-control {
+        padding-left: 0;
+        border-left: none;
+    }
+
+}
+
+
+/* ==========================================================
+   PENDING CHANGES SELECTION
+========================================================== */
+
+#pending-selection[hidden] {
+    display: none;
+}
+
+.pending-selection {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 0 14px;
+    border-bottom: 1px solid var(--border-color);
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.pending-select-all,
+.pending-item-selection {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+}
+
+.pending-item-selection {
+    flex: 1;
+    min-width: 0;
+}
+
+#pending-dialog input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    flex-shrink: 0;
+    accent-color: var(--iowa-gold);
+    cursor: pointer;
+}
+
+#pending-selected-count {
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.pending-item details {
+    margin-left: 26px;
+}
+
+/* Pending Changes - Footer Buttons */
+
+#pending-dialog .pending-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+#pending-dialog .pending-actions button {
+    min-height: 40px;
+    padding: 10px 18px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background: #FFFFFF;
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+#pending-dialog #pending-clear {
+    margin-right: auto;
+    color: var(--text-secondary);
+}
+
+#pending-dialog #pending-clear:hover:not(:disabled),
+#pending-dialog #pending-close:hover:not(:disabled) {
+    background: var(--hover-background);
+}
+
+#pending-dialog #pending-submit {
+    background: var(--iowa-gold);
+    border-color: var(--iowa-gold);
+    color: var(--header-black);
+}
+
+#pending-dialog #pending-submit:hover:not(:disabled) {
+    background: #F2C200;
+}
+
+#pending-dialog .pending-actions button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}

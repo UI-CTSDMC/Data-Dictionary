@@ -1,0 +1,381 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CTSDMC | Data Dictionary</title>
+
+    <link rel="stylesheet" href="style.css">
+    <script src="index.js" defer></script>
+</head>
+
+<body>
+
+    <header class="site-header">
+
+        <div class="header-content">
+
+            <div class="branding">
+                <span class="iowa-logo">UIOWA</span>
+                <span class="brand-divider"></span>
+                <span class="department">CTSDMC</span>
+            </div>
+
+            <nav class="header-nav">
+
+                <a href="examples.html">R &amp; SAS Examples</a>
+
+                <a id="download-excel" class="excel-link"
+                   href="master_data_dictionary.xlsx" download>
+                    <span class="excel-icon">X</span>
+                    Download Excel
+                </a>
+
+                <div class="last-updated">
+                    <span>Last Updated</span>
+                    <span id="last-updated">—</span>
+                </div>
+
+            </nav>
+
+        </div>
+
+    </header>
+
+    <main class="container">
+
+        <section class="page-heading">
+
+            <div class="heading-row">
+
+                <h1>Data Dictionary</h1>
+
+                <div class="heading-actions">
+
+                    <button id="pending-changes" type="button" disabled>
+
+                        <svg width="16" height="16" viewBox="0 0 24 24"
+                             fill="none" stroke="currentColor"
+                             stroke-width="1.8" stroke-linecap="round">
+                            <path d="M8 6h13M8 12h13M8 18h13"/>
+                            <path d="M3 6h1M3 12h1M3 18h1"/>
+                        </svg>
+
+                        <span>Pending Changes (<span id="pending-count">0</span>)</span>
+
+                    </button>
+
+                </div>
+
+            </div>
+
+            <p>
+                Explore dataset variables, labels, types,
+                coding information, and descriptions.
+            </p>
+
+        </section>
+
+        <section class="dictionary-controls">
+
+            <div class="search-group">
+
+                <div class="search-field">
+
+                    <label for="search-input">Search</label>
+
+                    <input
+                        type="search"
+                        id="search-input"
+                        placeholder="Search data dictionary..."
+                        aria-label="Search data dictionary">
+
+                </div>
+
+                <button id="search-button">Search</button>
+
+            </div>
+
+            <div class="filter-group">
+
+                <div class="filter">
+
+                    <label for="dataset-filter">Dataset</label>
+
+                    <select id="dataset-filter">
+                        <option value="">All Datasets</option>
+                    </select>
+
+                </div>
+
+                <div class="filter">
+
+                    <label for="type-filter">Type</label>
+
+                    <select id="type-filter">
+                        <option value="">All Types</option>
+                    </select>
+
+                </div>
+
+                <button id="clear-filters">
+                    Clear Filters
+                </button>
+
+            </div>
+
+        </section>
+
+        <section class="dictionary-section">
+
+            <div class="table-info">
+
+                <button id="add-variable" type="button" disabled>
+
+                    <svg width="16" height="16" viewBox="0 0 24 24"
+                         fill="none" stroke="currentColor"
+                         stroke-width="2" stroke-linecap="round">
+                        <path d="M12 5v14M5 12h14"/>
+                    </svg>
+
+                    Add Variable
+
+                </button>
+
+                <div class="table-info-right">
+
+                    <div class="result-info">
+                        <span id="result-count"></span>
+                        <span id="loading-status" role="status"></span>
+                    </div>
+
+                    <div class="page-size-control">
+
+                        <label for="rows-per-page">Rows per page</label>
+
+                        <select id="rows-per-page">
+                            <option value="10" selected>10</option>
+                            <option value="25">25</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                        </select>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="table-wrapper">
+
+                <table id="dictionary-table">
+
+                    <thead>
+
+                        <tr>
+                            <th scope="col">Dataset</th>
+                            <th scope="col">Variable</th>
+                            <th scope="col">Label</th>
+                            <th scope="col">Type</th>
+                            <th scope="col">Values / Coding</th>
+                            <th scope="col">Description</th>
+                            <th scope="col" class="actions-column">Actions</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="dictionary-body"></tbody>
+
+                </table>
+
+            </div>
+
+            <div class="pagination">
+
+                <span id="page-info"></span>
+
+                <div class="pagination-buttons">
+
+                    <button id="previous-page">Previous</button>
+
+                    <div id="page-numbers"></div>
+
+                    <button id="next-page">Next</button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer class="site-footer">
+        Clinical Trials Statistical and Data Management Center
+        | University of Iowa
+    </footer>
+
+
+<!-- Dictionary Change Request Form -->
+
+<dialog id="edit-dialog" class="edit-dialog"
+        aria-labelledby="edit-title">
+
+    <form id="edit-form">
+
+        <div class="edit-header">
+            <h2 id="edit-title">Edit Variable</h2>
+            <p id="edit-subtitle">
+                Propose changes to the data dictionary.
+            </p>
+        </div>
+
+        <div class="edit-grid">
+
+            <div class="edit-field">
+
+                <label for="edit-dataset">Dataset</label>
+
+                <input id="edit-dataset" readonly>
+
+                <select id="add-dataset"
+                        aria-label="Select dataset"
+                        hidden disabled>
+                </select>
+
+            </div>
+
+            <div class="edit-field">
+
+                <label for="edit-variable">Variable</label>
+
+                <input id="edit-variable" required readonly>
+
+            </div>
+
+        </div>
+
+        <div id="variable-details">
+
+            <div class="edit-field">
+                <label for="edit-label">Label *</label>
+                <input id="edit-label" required>
+            </div>
+
+            <div class="edit-field">
+                <label for="edit-type">Type *</label>
+                <select id="edit-type" required></select>
+            </div>
+
+            <div class="edit-field">
+                <label for="edit-values">Values / Coding</label>
+                <textarea id="edit-values" rows="2"></textarea>
+            </div>
+
+            <div class="edit-field">
+                <label for="edit-description">Description</label>
+                <textarea id="edit-description" rows="3"></textarea>
+            </div>
+
+        </div>
+
+        <div id="delete-notice" hidden>
+
+            <p>
+                This variable will be removed from the data
+                dictionary after review and approval.
+            </p>
+
+        </div>
+
+        <div class="edit-field">
+
+            <label for="edit-reason">Reason for change *</label>
+
+            <textarea id="edit-reason" rows="2" required
+                placeholder="Briefly explain why this change is needed."></textarea>
+
+        </div>
+
+        <p id="edit-error" class="edit-error"
+           role="status" hidden></p>
+
+        <p class="edit-note">
+            Changes will be applied after review and approval.
+        </p>
+
+        <div class="edit-actions">
+
+            <button type="button" id="edit-cancel">
+                Cancel
+            </button>
+
+            <button type="submit" id="edit-submit" disabled>
+                Add to Pending Changes
+            </button>
+
+        </div>
+
+    </form>
+
+</dialog>
+
+
+<!-- Pending Changes Dialog -->
+
+<dialog id="pending-dialog" class="edit-dialog"
+        aria-labelledby="pending-title">
+
+    <div class="edit-header">
+
+        <h2 id="pending-title">Pending Changes</h2>
+
+        <p>
+            Review and select the changes you want
+            to submit for approval.
+        </p>
+
+    </div>
+
+    <div id="pending-selection" class="pending-selection" hidden>
+
+        <label class="pending-select-all">
+
+            <input type="checkbox" id="pending-select-all">
+
+            Select All
+
+        </label>
+
+        <span id="pending-selected-count"
+              role="status"></span>
+
+    </div>
+
+    <div id="pending-list"></div>
+
+    <p id="pending-status" class="edit-note"
+       role="status"></p>
+
+    <div class="edit-actions pending-actions">
+
+        <button type="button" id="pending-clear">
+            Clear All
+        </button>
+
+        <button type="button" id="pending-close">
+            Close
+        </button>
+
+        <button type="button" id="pending-submit" disabled>
+            Submit Selected (0)
+        </button>
+
+    </div>
+
+</dialog>
+
+</body>
+</html>
