@@ -1,8 +1,15 @@
-
 name: Convert CSV to Excel
 
 on:
   workflow_dispatch:
+
+  workflow_call:
+    inputs:
+      called_from_approval:
+        required: false
+        type: boolean
+        default: false
+
   push:
     branches:
       - main
@@ -14,7 +21,8 @@ permissions:
   contents: write
 
 concurrency:
-  group: dictionary-export
+  group: ${{ inputs.called_from_approval && 'dictionary-export' || 'dictionary-approval-processing' }}
+  queue: max
   cancel-in-progress: false
 
 jobs:
@@ -25,6 +33,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
+          ref: main
           fetch-depth: 0
 
       - name: Set up Python
@@ -226,5 +235,5 @@ jobs:
             echo "No changes to commit."
           else
             git commit -m "Update master data dictionary and website files"
-            git push
+            git push origin HEAD:main
           fi
