@@ -1,7 +1,7 @@
 {
-  "last_updated": "2026-12-08T15:02:50-05:00",
+  "last_updated": "2026-12-08T15:11:43-05:00",
   "total_datasets": 3,
-  "total_variables": 21,
+  "total_variables": 20,
   "variables": [
     {
       "dataset": "clinical",
@@ -162,14 +162,6 @@
       "type": "Numeric",
       "values": "",
       "description": "Hemolysis index for the sample."
-    },
-    {
-      "dataset": "laboratory",
-      "variable": "test_queue_2",
-      "label": "Queue Test Two",
-      "type": "Numeric",
-      "values": "",
-      "description": "Second queue test."
     }
   ]
 }
