@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-08T18:20:52Z",
+  "last_updated": "2026-12-08T18:53:23Z",
   "total_datasets": 3,
   "total_variables": 22,
   "variables": [
@@ -30,7 +30,7 @@
     {
       "dataset": "clinical",
       "variable": "moca",
-      "label": "Montreal Cognitive Assessment (MoCA)",
+      "label": "MoCA Test Label",
       "type": "Numeric",
       "values": "0-30",
       "description": "Higher scores indicate better cognition."
