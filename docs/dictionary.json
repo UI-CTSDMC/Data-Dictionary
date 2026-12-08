@@ -1,7 +1,7 @@
 {
-  "last_updated": "2026-12-08T14:59:36Z",
+  "last_updated": "2026-12-08T15:39:27Z",
   "total_datasets": 3,
-  "total_variables": 21,
+  "total_variables": 20,
   "variables": [
     {
       "dataset": "clinical",
@@ -58,14 +58,6 @@
       "type": "Date",
       "values": "",
       "description": "Date of clinical visit."
-    },
-    {
-      "dataset": "clinical",
-      "variable": "test_approval",
-      "label": "Updated Approval Test",
-      "type": "Numeric",
-      "values": "",
-      "description": "Test variable for automatic approval."
     },
     {
       "dataset": "demographics",
