@@ -6,4 +6,4 @@ result,Laboratory Test Result,Numeric,,Measured laboratory result.
 unit,Measurement Unit,Character,pg/mL,Unit of measurement in the sample data.
 visit_date,Sample Collection Date,Date,,Date of sample collection.
 hemolysis,Hemolysis Index,Numeric,,Hemolysis index for the sample.
-test_queue_2,Queue Test Two,Numeric,,Second queue test.
+
