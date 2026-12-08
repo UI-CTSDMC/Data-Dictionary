@@ -1,7 +1,7 @@
 {
-  "last_updated": "2026-12-08T18:58:54Z",
+  "last_updated": "2026-12-08T15:02:50-05:00",
   "total_datasets": 3,
-  "total_variables": 22,
+  "total_variables": 21,
   "variables": [
     {
       "dataset": "clinical",
@@ -30,7 +30,7 @@
     {
       "dataset": "clinical",
       "variable": "moca",
-      "label": "MoCA Test Label",
+      "label": "Montreal Cognitive Assessment (MoCA)",
       "type": "Numeric",
       "values": "0-30",
       "description": "Higher scores indicate better cognition."
@@ -58,14 +58,6 @@
       "type": "Date",
       "values": "",
       "description": "Date of clinical visit."
-    },
-    {
-      "dataset": "clinical",
-      "variable": "test_queue_1",
-      "label": "Updated Queue Test One",
-      "type": "Numeric",
-      "values": "",
-      "description": "First queue test."
     },
     {
       "dataset": "demographics",
