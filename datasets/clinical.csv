@@ -2,8 +2,8 @@ variable,label,type,values,description
 patno,Participant ID,Numeric,,Unique participant identifier.
 visit,Study Visit,Character,BL = Baseline; V02 = Month 6; V04 = Month 12,Scheduled visit in the sample data.
 age,Age at Visit (years),Numeric,,Age in years at the visit.
-moca,MoCA Test Label,Numeric,0-30,Higher scores indicate better cognition.
+moca,Montreal Cognitive Assessment (MoCA),Numeric,0-30,Higher scores indicate better cognition.
 updrs3_score,MDS-UPDRS Part III Score,Numeric,0–132,Motor examination total score.
 result,Clinical Assessment Result,Character,Normal; Abnormal,Clinical assessment result.
 visit_date,Clinical Visit Date,Date,,Date of clinical visit.
-test_queue_1,Updated Queue Test One,Numeric,,First queue test.
+
