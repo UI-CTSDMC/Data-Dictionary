@@ -2,6 +2,9 @@ name: Deploy Dictionary Website
 
 on:
   workflow_dispatch:
+
+  workflow_call:
+
   push:
     branches:
       - main
@@ -16,6 +19,7 @@ permissions:
 
 concurrency:
   group: dictionary-website-deployment
+  queue: max
   cancel-in-progress: false
 
 jobs:
