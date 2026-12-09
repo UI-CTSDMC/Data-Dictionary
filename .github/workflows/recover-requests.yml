@@ -1,0 +1,195 @@
+name: Recover Dictionary Requests
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  actions: write
+
+concurrency:
+  group: dictionary-approval-processing
+  queue: max
+  cancel-in-progress: false
+
+jobs:
+  recover-requests:
+    runs-on: ubuntu-latest
+
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Identify unprocessed dictionary reviews
+        shell: python
+        run: |
+          import json
+          import os
+          import subprocess
+
+          repo = os.environ["REPO"]
+
+          def api(endpoint):
+              return json.loads(
+                  subprocess.check_output(
+                      ["gh", "api", endpoint],
+                      text=True
+                  )
+              )
+
+          def paginate(endpoint):
+              pages = json.loads(
+                  subprocess.check_output(
+                      [
+                          "gh", "api",
+                          "--paginate", "--slurp",
+                          endpoint
+                      ],
+                      text=True
+                  )
+              )
+
+              return [
+                  item
+                  for page in pages
+                  for item in page
+              ]
+
+          permissions = {}
+
+          def authorized(login):
+              if login not in permissions:
+                  result = api(
+                      f"repos/{repo}/collaborators/{login}/permission"
+                  )
+
+                  permissions[login] = result["permission"] in (
+                      "admin", "maintain", "write"
+                  )
+
+              return permissions[login]
+
+          pull_requests = paginate(
+              f"repos/{repo}/pulls?state=open&base=main&per_page=100"
+          )
+
+          pending = []
+
+          for pr in pull_requests:
+
+              head_repo = pr["head"].get("repo") or {}
+
+              if not (
+                  pr["user"]["login"] == "github-actions[bot]"
+                  and pr["head"]["ref"].startswith("dictionary-request/")
+                  and head_repo.get("full_name", "").casefold()
+                      == repo.casefold()
+              ):
+                  continue
+
+              number = pr["number"]
+
+              reviews = paginate(
+                  f"repos/{repo}/pulls/{number}/reviews?per_page=100"
+              )
+
+              latest_reviews = {}
+
+              for review in sorted(reviews, key=lambda x: x["id"]):
+
+                  if review["state"] not in (
+                      "APPROVED",
+                      "CHANGES_REQUESTED",
+                      "DISMISSED"
+                  ):
+                      continue
+
+                  login = review["user"]["login"].casefold()
+                  latest_reviews[login] = review
+
+              approvals = []
+              rejections = []
+
+              for review in latest_reviews.values():
+
+                  if not authorized(review["user"]["login"]):
+                      continue
+
+                  if review["state"] == "CHANGES_REQUESTED":
+                      rejections.append(review)
+
+                  elif (
+                      review["state"] == "APPROVED"
+                      and review["commit_id"] == pr["head"]["sha"]
+                  ):
+                      approvals.append(review)
+
+              if rejections:
+
+                  review = max(
+                      rejections,
+                      key=lambda x: x["id"]
+                  )
+
+                  pending.append({
+                      "pr_number": number,
+                      "action": "reject",
+                      "reviewer": review["user"]["login"],
+                      "review_id": review["id"]
+                  })
+
+                  print(
+                      f"PR #{number}: unprocessed rejection found."
+                  )
+
+              elif approvals:
+
+                  review = max(
+                      approvals,
+                      key=lambda x: x["id"]
+                  )
+
+                  pending.append({
+                      "pr_number": number,
+                      "action": "approve",
+                      "reviewer": review["user"]["login"],
+                      "review_id": review["id"]
+                  })
+
+                  print(
+                      f"PR #{number}: unprocessed approval found."
+                  )
+
+              else:
+                  print(
+                      f"PR #{number}: no actionable review."
+                  )
+
+          print(f"Pending reviewed requests: {len(pending)}")
+
+          if not pending:
+              print("No recovery is required.")
+
+          with open(
+              "pending_reviews.json",
+              "w",
+              encoding="utf-8"
+          ) as file:
+              json.dump(pending, file, indent=2)
