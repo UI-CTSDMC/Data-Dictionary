@@ -1,7 +1,7 @@
 {
-  "last_updated": "2026-12-08T15:11:43-05:00",
+  "last_updated": "2026-12-09T13:57:33Z",
   "total_datasets": 3,
-  "total_variables": 20,
+  "total_variables": 21,
   "variables": [
     {
       "dataset": "clinical",
@@ -58,6 +58,14 @@
       "type": "Date",
       "values": "",
       "description": "Date of clinical visit."
+    },
+    {
+      "dataset": "clinical",
+      "variable": "test_deployment",
+      "label": "Website Deployment Test",
+      "type": "Numeric",
+      "values": "",
+      "description": "Temporary variable for testing automatic website deployment."
     },
     {
       "dataset": "demographics",
