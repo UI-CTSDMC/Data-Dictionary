@@ -1,3 +1,4 @@
+
 import html
 import json
 import os
@@ -268,6 +269,9 @@ def get_original_request(metadata):
 # ==================================================
 
 def close_invalid_request(issue_number, reason):
+
+    print(f"Final validation failed: {reason}")
+
     message = (
         "❌ **Final validation failed.**\n\n"
         f"Reason: {safe(reason)}\n\n"
@@ -294,6 +298,10 @@ def close_invalid_request(issue_number, reason):
 # ==================================================
 
 def main():
+
+    print("Starting approval processing with CSV conflict resolution.")
+    print(f"Processing pull request #{PR_NUMBER}")
+
     set_output("merged", "false")
 
     if not authorized_reviewer():
@@ -309,6 +317,8 @@ def main():
     if not current_approval(pr):
         print("Approval is no longer current.")
         return
+
+    print("Reviewer authorization and approval verified.")
 
     metadata = get_metadata(pr)
 
@@ -350,6 +360,9 @@ def main():
     head_sha = pr["head"]["sha"]
     branch = pr["head"]["ref"]
 
+    print(f"Latest main commit: {main_sha}")
+    print(f"Approved request commit: {head_sha}")
+
     # Verify original request and approved branch
 
     try:
@@ -388,6 +401,8 @@ def main():
             branch_metadata
         )
 
+        print("Original request and approved branch verified.")
+
         run(
             "git", "checkout",
             "--detach", main_sha
@@ -413,6 +428,9 @@ def main():
 
         expected_content = path.read_bytes()
 
+        print("Final validation passed.")
+        print(f"Expected CSV file: {path.as_posix()}")
+
     except ValueError as error:
         run("git", "reset", "--hard", "HEAD")
 
@@ -424,105 +442,234 @@ def main():
     finally:
         run("git", "reset", "--hard", "HEAD")
 
-    # Check the actual merge result locally
+    # ==================================================
+    # Check merge and resolve validated CSV conflicts
+    # ==================================================
 
-    merge_test = subprocess.run(
-        [
-            "git", "merge",
-            "--no-commit",
-            "--no-ff",
-            head_sha
-        ],
-        capture_output=True,
-        text=True
-    )
+    conflict_resolved = False
 
-    if merge_test.returncode != 0:
-        subprocess.run(
-            ["git", "merge", "--abort"],
+    try:
+
+        print("Checking Git merge.")
+
+        merge_test = subprocess.run(
+            [
+                "git", "merge",
+                "--no-commit",
+                "--no-ff",
+                head_sha
+            ],
             capture_output=True,
             text=True
         )
 
-        message = (
-            "⚠️ **Automatic merge could not be completed.**\n\n"
-            "A merge conflict or Git merge error was detected. "
-            "The pull request remains open. "
-            "No dictionary changes were applied."
-        )
+        if merge_test.returncode != 0:
 
-        comment_pr(message)
-        comment_issue(
-            issue_number,
-            f"Pull request #{PR_NUMBER}\n\n{message}"
-        )
-        return
+            print("Git merge did not complete automatically.")
+            print(merge_test.stdout)
+            print(merge_test.stderr)
 
-    try:
+            conflicted_files = run(
+                "git", "diff",
+                "--name-only",
+                "--diff-filter=U"
+            ).splitlines()
+
+            print(f"Conflicted files: {conflicted_files}")
+
+            if conflicted_files != [path.as_posix()]:
+
+                message = (
+                    "⚠️ **Automatic merge could not be completed.**\n\n"
+                    "An unexpected Git merge error or conflict "
+                    "was detected. "
+                    "The pull request remains open. "
+                    "No dictionary changes were applied."
+                )
+
+                print(message)
+
+                comment_pr(message)
+
+                comment_issue(
+                    issue_number,
+                    f"Pull request #{PR_NUMBER}\n\n{message}"
+                )
+
+                return
+
+            # Resolve only the expected CSV conflict using
+            # validated content generated from latest main.
+
+            print("Resolving expected CSV conflict.")
+
+            path.write_bytes(expected_content)
+
+            run(
+                "git", "add",
+                "--", path.as_posix()
+            )
+
+            conflict_resolved = True
+
+            print("CSV conflict resolved locally.")
+
+        else:
+
+            print("No Git merge conflict detected.")
+
+        # Verify that the merge contains only expected changes.
+
         changed_files = run(
             "git", "diff",
             "--cached", "--name-only"
         ).splitlines()
 
+        unresolved_files = run(
+            "git", "diff",
+            "--name-only",
+            "--diff-filter=U"
+        ).splitlines()
+
         correct_merge = (
             changed_files == [path.as_posix()]
+            and not unresolved_files
             and path.read_bytes() == expected_content
         )
 
-    finally:
-        run("git", "merge", "--abort")
+        if not correct_merge:
 
-    if not correct_merge:
-        close_invalid_request(
-            issue_number,
-            "The proposed merge contains unexpected changes."
-        )
-        return
-
-    # Confirm main and approval have not changed
-
-    latest_main = run(
-        "git", "ls-remote",
-        "origin", "refs/heads/main"
-    ).split()[0]
-
-    latest_pr = get_pull_request()
-
-    if (
-        latest_main != main_sha
-        or not eligible_pull_request(latest_pr)
-        or not current_approval(latest_pr)
-    ):
-        message = (
-            "⚠️ Automatic merge was stopped because "
-            "the repository or approval status changed "
-            "during processing. "
-            "Please review and approve the request again."
-        )
-
-        comment_pr(message)
-        comment_issue(issue_number, message)
-        return
-
-    # Merge only the approved commit
-
-    result = json.loads(
-        run(
-            "gh", "api",
-            "--method", "PUT",
-            f"repos/{REPO}/pulls/{PR_NUMBER}/merge",
-            "-f", f"sha={head_sha}",
-            "-f", "merge_method=merge"
-        )
-    )
-
-    if not result.get("merged"):
-        raise RuntimeError(
-            result.get(
-                "message",
-                "Automatic merge failed."
+            close_invalid_request(
+                issue_number,
+                "The proposed merge contains unexpected changes."
             )
+
+            return
+
+        print("Merge content verified successfully.")
+
+        # Confirm main and approval have not changed.
+
+        latest_main = run(
+            "git", "ls-remote",
+            "origin", "refs/heads/main"
+        ).split()[0]
+
+        latest_pr = get_pull_request()
+
+        if (
+            latest_main != main_sha
+            or not eligible_pull_request(latest_pr)
+            or not current_approval(latest_pr)
+            or not authorized_reviewer()
+        ):
+
+            message = (
+                "⚠️ Automatic merge was stopped because "
+                "the repository or approval status changed "
+                "during processing. "
+                "Please review the request again."
+            )
+
+            print(message)
+
+            comment_pr(message)
+            comment_issue(issue_number, message)
+
+            return
+
+        if conflict_resolved:
+
+            # Create a merge commit preserving both the latest
+            # main commit and the original approved PR commit.
+
+            print("Creating validated conflict-resolution merge commit.")
+
+            tree_sha = run(
+                "git", "write-tree"
+            )
+
+            merge_sha = run(
+                "git", "commit-tree",
+                tree_sha,
+                "-p", main_sha,
+                "-p", head_sha,
+                "-m",
+                f"Merge dictionary request #{PR_NUMBER}",
+                "-m",
+                f"Approved by: {REVIEWER}\n"
+                f"Review ID: {REVIEW_ID}\n"
+                f"Approved commit: {head_sha}\n"
+                f"Review URL: {REVIEW_URL}\n"
+                "CSV conflict resolved using final validated content."
+            )
+
+            run(
+                "git", "merge", "--abort"
+            )
+
+            # Push the validated merge commit without force.
+            # A divergent update to main will cause rejection.
+
+            print(f"Pushing validated merge commit: {merge_sha}")
+
+            run(
+                "git", "push",
+                "origin",
+                f"{merge_sha}:refs/heads/main"
+            )
+
+            print("Conflict-resolution merge commit pushed successfully.")
+
+        else:
+
+            # Preserve the existing GitHub merge process
+            # for requests without conflicts.
+
+            run(
+                "git", "merge", "--abort"
+            )
+
+            print("Performing standard GitHub merge.")
+
+            result = json.loads(
+                run(
+                    "gh", "api",
+                    "--method", "PUT",
+                    f"repos/{REPO}/pulls/{PR_NUMBER}/merge",
+                    "-f", f"sha={head_sha}",
+                    "-f", "merge_method=merge"
+                )
+            )
+
+            if not result.get("merged"):
+                raise RuntimeError(
+                    result.get(
+                        "message",
+                        "Automatic merge failed."
+                    )
+                )
+
+            print("Standard GitHub merge completed successfully.")
+
+    finally:
+
+        # Clean up any unfinished local merge.
+
+        merge_head = subprocess.run(
+            ["git", "rev-parse", "--verify", "MERGE_HEAD"],
+            capture_output=True,
+            text=True
         )
+
+        if merge_head.returncode == 0:
+            run(
+                "git", "merge", "--abort"
+            )
+
+    # ==================================================
+    # Report successful merge
+    # ==================================================
 
     set_output("merged", "true")
 
@@ -535,6 +682,14 @@ def main():
         "Dictionary CSV changes were merged into main. "
         "Excel and JSON generation will follow."
     )
+
+    if conflict_resolved:
+        message += (
+            "\n\n**Automatic conflict resolution:**\n\n"
+            "A CSV merge conflict was resolved using the "
+            "validated request applied to the latest dictionary. "
+            "Previously merged dictionary changes were preserved."
+        )
 
     if warnings:
         message += "\n\n**Validation warnings:**"
