@@ -117,29 +117,33 @@ jobs:
 
     steps:
 
-      - name: Report dictionary export and deployment status
+      - name: Report dictionary export and deployment trigger status
         run: |
           if [[ "$EXPORT_RESULT" == "success" && "$EXPORT_COMPLETED" == "true" ]]; then
 
-            MESSAGE="✅ **Dictionary update completed.**
+            MESSAGE="✅ **Dictionary export completed.**
 
           Pull request #$PR_NUMBER was merged successfully.
 
           - Master Excel file updated.
           - Website dictionary JSON updated.
-          - Website successfully deployed."
+          - Website deployment workflow triggered successfully.
+
+          Website publication is handled separately.
+
+          [View website deployment status](https://github.com/$REPO/actions/workflows/deploy-website.yml)."
 
           elif [[ "$EXPORT_COMPLETED" == "true" ]]; then
 
-            MESSAGE="⚠️ **Website deployment did not complete successfully.**
+            MESSAGE="⚠️ **Website deployment trigger could not be confirmed.**
 
           Pull request #$PR_NUMBER was merged successfully.
 
           - Master Excel file updated.
           - Website dictionary JSON updated.
-          - Website deployment was unsuccessful or incomplete.
+          - Successful triggering of the website deployment workflow could not be confirmed.
 
-          Please check the workflow logs and rerun the Deploy Dictionary Website workflow."
+          Please check the workflow logs and deployment status before manually running the Deploy Dictionary Website workflow."
 
           else
 
