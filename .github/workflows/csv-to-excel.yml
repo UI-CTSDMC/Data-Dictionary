@@ -19,6 +19,8 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 concurrency:
   group: ${{ inputs.called_from_approval && 'dictionary-export' || 'dictionary-approval-processing' }}
@@ -237,3 +239,14 @@ jobs:
             git commit -m "Update master data dictionary and website files"
             git push origin HEAD:main
           fi
+          
+  deploy-website:
+
+    needs: convert
+
+    uses: ./.github/workflows/deploy-website.yml
+
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
