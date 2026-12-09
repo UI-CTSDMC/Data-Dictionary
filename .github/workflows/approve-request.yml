@@ -8,6 +8,8 @@ permissions:
   contents: write
   pull-requests: write
   issues: write
+  pages: write
+  id-token: write
 
 concurrency:
   group: dictionary-approval-processing
@@ -92,6 +94,8 @@ jobs:
 
     permissions:
       contents: write
+      pages: write
+      id-token: write
 
   report-export:
 
