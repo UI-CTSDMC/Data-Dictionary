@@ -10,6 +10,11 @@ on:
         type: boolean
         default: false
 
+    outputs:
+      export_completed:
+        description: "Whether Excel and JSON export completed successfully"
+        value: ${{ jobs.convert.outputs.export_completed }}
+
   push:
     branches:
       - main
@@ -30,6 +35,9 @@ concurrency:
 jobs:
   convert:
     runs-on: ubuntu-latest
+
+    outputs:
+      export_completed: ${{ steps.export_commit.outputs.completed }}
 
     steps:
       - name: Checkout repository
@@ -226,6 +234,7 @@ jobs:
           print("Website dictionary JSON generated successfully.")
 
       - name: Commit updated dictionary files
+        id: export_commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -239,7 +248,9 @@ jobs:
             git commit -m "Update master data dictionary and website files"
             git push origin HEAD:main
           fi
-          
+
+          echo "completed=true" >> "$GITHUB_OUTPUT"
+
   deploy-website:
 
     needs: convert
