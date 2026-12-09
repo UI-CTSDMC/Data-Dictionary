@@ -7,4 +7,3 @@ updrs3_score,MDS-UPDRS Part III Score,Numeric,0–132,Motor examination total sc
 result,Clinical Assessment Result,Character,Normal; Abnormal,Clinical assessment result.
 visit_date,Clinical Visit Date,Date,,Date of clinical visit.
 
-test_deployment_2,Automatic Deployment Test,Numeric,,Temporary variable for testing independent website deployment.
