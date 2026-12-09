@@ -1,7 +1,7 @@
 {
-  "last_updated": "2026-12-09T21:25:24Z",
+  "last_updated": "2026-12-09T21:51:51Z",
   "total_datasets": 3,
-  "total_variables": 20,
+  "total_variables": 21,
   "variables": [
     {
       "dataset": "clinical",
@@ -58,6 +58,14 @@
       "type": "Date",
       "values": "",
       "description": "Date of clinical visit."
+    },
+    {
+      "dataset": "clinical",
+      "variable": "test_recovery",
+      "label": "Recovery Test Variable",
+      "type": "Numeric",
+      "values": "",
+      "description": ""
     },
     {
       "dataset": "demographics",
