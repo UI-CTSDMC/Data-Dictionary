@@ -7,9 +7,8 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pull-requests: write
-  issues: write
+  contents: read
+  pull-requests: read
   actions: write
 
 concurrency:
@@ -193,3 +192,76 @@ jobs:
               encoding="utf-8"
           ) as file:
               json.dump(pending, file, indent=2)
+
+      - name: Trigger recovery workflows
+        shell: python
+        run: |
+          import json
+          import os
+          import subprocess
+
+          repo = os.environ["REPO"]
+
+          with open(
+              "pending_reviews.json",
+              encoding="utf-8"
+          ) as file:
+              pending = json.load(file)
+
+          if not pending:
+              print("No workflows need to be triggered.")
+              raise SystemExit(0)
+
+          workflows = {
+              "approve": "approve-request.yml",
+              "reject": "reject-request.yml"
+          }
+
+          triggered = 0
+          failed = 0
+
+          for request in pending:
+
+              pr_number = str(request["pr_number"])
+              action = request["action"]
+              workflow = workflows[action]
+
+              print(
+                  f"PR #{pr_number}: triggering {workflow}"
+              )
+
+              result = subprocess.run(
+                  [
+                      "gh", "workflow", "run", workflow,
+                      "--repo", repo,
+                      "--ref", "main",
+                      "-f", f"pr_number={pr_number}"
+                  ],
+                  capture_output=True,
+                  text=True
+              )
+
+              if result.returncode == 0:
+
+                  triggered += 1
+
+                  print(
+                      f"PR #{pr_number}: recovery workflow "
+                      "triggered successfully."
+                  )
+
+              else:
+
+                  failed += 1
+
+                  print(
+                      f"PR #{pr_number}: recovery trigger failed."
+                  )
+
+                  print(result.stderr.strip())
+
+          print(f"Recovery workflows triggered: {triggered}")
+          print(f"Failed recovery triggers: {failed}")
+
+          if failed:
+              raise SystemExit(1)
