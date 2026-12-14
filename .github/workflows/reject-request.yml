@@ -4,46 +4,195 @@ on:
   pull_request_review:
     types: [submitted]
 
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: "Pull request number to process"
+        required: true
+        type: string
+
 permissions:
   contents: read
   pull-requests: write
   issues: write
 
+concurrency:
+  group: dictionary-approval-processing
+  queue: max
+  cancel-in-progress: false
+
 jobs:
+
   reject-request:
+
     if: >-
-      github.event.review.state == 'changes_requested' &&
-      github.event.pull_request.state == 'open' &&
-      github.event.pull_request.user.login == 'github-actions[bot]' &&
-      startsWith(github.event.pull_request.head.ref, 'dictionary-request/')
+      github.event_name == 'workflow_dispatch' ||
+      (
+        github.event.review.state == 'changes_requested' &&
+        github.event.pull_request.state == 'open' &&
+        github.event.pull_request.user.login == 'github-actions[bot]' &&
+        startsWith(github.event.pull_request.head.ref, 'dictionary-request/')
+      )
 
     runs-on: ubuntu-latest
 
     env:
       GH_TOKEN: ${{ github.token }}
       REPO: ${{ github.repository }}
-      PR_NUMBER: ${{ github.event.pull_request.number }}
-      REVIEWER: ${{ github.event.review.user.login }}
-      REVIEW_URL: ${{ github.event.review.html_url }}
+      EVENT_NAME: ${{ github.event_name }}
+      INPUT_PR_NUMBER: ${{ inputs.pr_number }}
 
     steps:
-      - name: Reject dictionary request
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Verify and reject dictionary request
+        shell: python
         run: |
-          PERMISSION=$(gh api \
-            "repos/$REPO/collaborators/$REVIEWER/permission" \
-            --jq '.permission')
+          import json
+          import os
+          import re
+          import subprocess
 
-          case "$PERMISSION" in
-            admin|maintain|write) ;;
-            *) exit 0 ;;
-          esac
+          repo = os.environ["REPO"]
 
-          ISSUE_NUMBER=$(gh pr view "$PR_NUMBER" \
-            --repo "$REPO" --json body --jq '.body' |
-            python -c '
-          import re, json, sys
+          def run(*args):
+              return subprocess.check_output(
+                  args,
+                  text=True
+              ).strip()
 
-          body = sys.stdin.read()
+          def api(endpoint, paginate=False):
+              args = ["gh", "api"]
+
+              if paginate:
+                  args.extend(["--paginate", "--slurp"])
+
+              args.append(endpoint)
+
+              return json.loads(run(*args))
+
+          def authorized(login):
+              result = api(
+                  f"repos/{repo}/collaborators/{login}/permission"
+              )
+
+              return result["permission"] in (
+                  "admin", "maintain", "write"
+              )
+
+          with open(
+              os.environ["GITHUB_EVENT_PATH"],
+              encoding="utf-8"
+          ) as file:
+              event = json.load(file)
+
+          if os.environ["EVENT_NAME"] == "workflow_dispatch":
+
+              pr_number = os.environ["INPUT_PR_NUMBER"].strip()
+
+              if not re.fullmatch(r"[1-9][0-9]*", pr_number):
+                  raise ValueError("Invalid pull request number.")
+
+              actor = os.environ["GITHUB_ACTOR"]
+
+              if actor == "github-actions[bot]":
+                  print("Automated workflow invocation.")
+
+              elif not authorized(actor):
+                  raise PermissionError(
+                      "Workflow initiator is not authorized."
+                  )
+
+          else:
+
+              pr_number = str(event["pull_request"]["number"])
+
+          pr = api(f"repos/{repo}/pulls/{pr_number}")
+
+          if pr["state"] != "open":
+              print(f"PR #{pr_number} is already closed or merged.")
+              print("No additional processing is required.")
+              raise SystemExit(0)
+
+          head_repo = pr["head"].get("repo") or {}
+
+          eligible = (
+              pr["user"]["login"] == "github-actions[bot]"
+              and pr["base"]["ref"] == "main"
+              and pr["head"]["ref"].startswith("dictionary-request/")
+              and head_repo.get("full_name", "").casefold()
+                  == repo.casefold()
+          )
+
+          if not eligible:
+              raise ValueError(
+                  "Pull request is not eligible for processing."
+              )
+
+          pages = api(
+              f"repos/{repo}/pulls/{pr_number}/reviews",
+              paginate=True
+          )
+
+          reviews = [
+              review
+              for page in pages
+              for review in page
+          ]
+
+          latest_reviews = {}
+
+          for review in sorted(reviews, key=lambda x: x["id"]):
+
+              if review["state"] not in (
+                  "APPROVED",
+                  "CHANGES_REQUESTED",
+                  "DISMISSED"
+              ):
+                  continue
+
+              login = review["user"]["login"].casefold()
+
+              latest_reviews[login] = review
+
+          rejections = []
+
+          for review in latest_reviews.values():
+
+              if not authorized(review["user"]["login"]):
+                  continue
+
+              if review["state"] == "CHANGES_REQUESTED":
+                  rejections.append(review)
+
+          if os.environ["EVENT_NAME"] == "pull_request_review":
+
+              review_id = event["review"]["id"]
+
+              rejections = [
+                  review
+                  for review in rejections
+                  if review["id"] == review_id
+              ]
+
+          if not rejections:
+              print("No current authorized rejection was found.")
+              print("Rejection processing skipped.")
+              raise SystemExit(0)
+
+          review = max(
+              rejections,
+              key=lambda x: x["id"]
+          )
+
+          reviewer = review["user"]["login"]
+          review_url = review["html_url"]
+
+          body = pr.get("body") or ""
 
           matches = re.findall(
               r"<!-- DICTIONARY_REQUEST_METADATA:\s*([\s\S]*?)\s*-->",
@@ -51,20 +200,80 @@ jobs:
           )
 
           if len(matches) != 1:
-              sys.exit("Invalid request metadata.")
+              raise ValueError("Invalid request metadata.")
 
           metadata = json.loads(matches[0])
 
           if metadata.get("schema_version") != 1:
-              sys.exit("Invalid metadata version.")
+              raise ValueError("Invalid metadata version.")
 
-          print(int(metadata["issue_number"]))
-          ')
+          issue_number = int(metadata["issue_number"])
 
-          gh pr close "$PR_NUMBER" \
-            --repo "$REPO" \
-            --comment "Request rejected by @$REVIEWER. [Review details]($REVIEW_URL)."
+          print(f"Pull request: #{pr_number}")
+          print(f"Rejected by: {reviewer}")
+          print(f"Review ID: {review['id']}")
 
-          gh issue comment "$ISSUE_NUMBER" \
-            --repo "$REPO" \
-            --body "❌ **Request rejected.** Pull request #$PR_NUMBER was closed following review by @$REVIEWER. [Review details]($REVIEW_URL). No dictionary changes were applied."
+          latest_pr = api(f"repos/{repo}/pulls/{pr_number}")
+
+          if latest_pr["state"] != "open":
+              print("Pull request is no longer open.")
+              raise SystemExit(0)
+
+          if latest_pr["head"]["sha"] != pr["head"]["sha"]:
+              print("Pull request changed during processing.")
+              raise SystemExit(0)
+
+          latest_pages = api(
+              f"repos/{repo}/pulls/{pr_number}/reviews",
+              paginate=True
+          )
+
+          reviewer_reviews = [
+              item
+              for page in latest_pages
+              for item in page
+              if item["user"]["login"].casefold() == reviewer.casefold()
+              and item["state"] in (
+                  "APPROVED",
+                  "CHANGES_REQUESTED",
+                  "DISMISSED"
+              )
+          ]
+
+          if not reviewer_reviews:
+              print("Rejection is no longer available.")
+              raise SystemExit(0)
+
+          latest_review = max(
+              reviewer_reviews,
+              key=lambda x: x["id"]
+          )
+
+          if (
+              latest_review["id"] != review["id"]
+              or latest_review["state"] != "CHANGES_REQUESTED"
+              or not authorized(reviewer)
+          ):
+              print("Rejection status changed during processing.")
+              raise SystemExit(0)
+
+          run(
+              "gh", "pr", "close", pr_number,
+              "--repo", repo,
+              "--comment",
+              f"Request rejected by @{reviewer}. "
+              f"[Review details]({review_url})."
+          )
+
+          run(
+              "gh", "issue", "comment", str(issue_number),
+              "--repo", repo,
+              "--body",
+              f"❌ **Request rejected.** "
+              f"Pull request #{pr_number} was closed following "
+              f"review by @{reviewer}. "
+              f"[Review details]({review_url}). "
+              "No dictionary changes were applied."
+          )
+
+          print("Request successfully rejected.")
