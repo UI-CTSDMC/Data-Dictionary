@@ -1,7 +1,7 @@
 {
-  "last_updated": "2026-12-14T13:59:09Z",
+  "last_updated": "2026-12-14T15:25:31Z",
   "total_datasets": 3,
-  "total_variables": 20,
+  "total_variables": 21,
   "variables": [
     {
       "dataset": "clinical",
@@ -58,6 +58,14 @@
       "type": "Date",
       "values": "",
       "description": "Date of clinical visit."
+    },
+    {
+      "dataset": "clinical",
+      "variable": "test_scheduled_recovery",
+      "label": "Test Scheduled Recovery",
+      "type": "Numeric",
+      "values": "",
+      "description": "Testing scheduled automatic recovery"
     },
     {
       "dataset": "demographics",
