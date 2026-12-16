@@ -1,9 +1,201 @@
 {
-  "last_updated": "2026-12-14T15:45:26Z",
-  "total_datasets": 3,
-  "total_variables": 20,
+  "last_updated": "2026-12-16T18:59:09Z",
+  "total_datasets": 9,
+  "total_variables": 39,
   "variables": [
     {
+      "variable_id": "deef5f00-f15a-480e-8bc0-c29368dbd7b9",
+      "common_code": "Common 1",
+      "dataset": "baseline",
+      "variable": "patno",
+      "label": "Participant ID",
+      "type": "Numeric",
+      "values": "",
+      "description": "Unique participant identifier."
+    },
+    {
+      "variable_id": "3ac771a1-2947-4a16-83d3-912be8f26655",
+      "common_code": "Common 1",
+      "dataset": "baseline",
+      "variable": "age_bl",
+      "label": "Age at Baseline (years)",
+      "type": "Numeric",
+      "values": "",
+      "description": "Baseline age."
+    },
+    {
+      "variable_id": "30f83c39-faf1-4d8b-9289-4f590f914a0d",
+      "common_code": "Common 1",
+      "dataset": "baseline",
+      "variable": "disease_duration",
+      "label": "Disease Duration (years)",
+      "type": "Numeric",
+      "values": "",
+      "description": "Years since diagnosis at baseline."
+    },
+    {
+      "variable_id": "62df568c-cda3-49eb-b543-388f0d7d61d2",
+      "common_code": "Common 1",
+      "dataset": "scores",
+      "variable": "patno",
+      "label": "Participant ID",
+      "type": "Numeric",
+      "values": "",
+      "description": "Unique participant identifier."
+    },
+    {
+      "variable_id": "b74ed949-e299-4e6e-8293-c04cfd9fd1da",
+      "common_code": "Common 1",
+      "dataset": "scores",
+      "variable": "visit",
+      "label": "Study Visit",
+      "type": "Character",
+      "values": "BL; V02; V04",
+      "description": "Baseline, month 6 and month 12."
+    },
+    {
+      "variable_id": "8583e1f9-60f4-4067-a30f-0673d017dab5",
+      "common_code": "Common 1",
+      "dataset": "scores",
+      "variable": "motor_score",
+      "label": "Motor Score",
+      "type": "Numeric",
+      "values": "0–132",
+      "description": "Motor examination score."
+    },
+    {
+      "variable_id": "2f169e21-62e4-4365-8812-26770e142154",
+      "common_code": "Common 1",
+      "dataset": "scores",
+      "variable": "score",
+      "label": "Motor Severity Score",
+      "type": "Numeric",
+      "values": "0–132",
+      "description": "Motor severity score."
+    },
+    {
+      "variable_id": "05b6b18a-1557-48c8-b9f1-099a914b3748",
+      "common_code": "Common 2",
+      "dataset": "scores",
+      "variable": "patno",
+      "label": "Participant ID",
+      "type": "Numeric",
+      "values": "",
+      "description": "Unique participant identifier."
+    },
+    {
+      "variable_id": "56786d1f-29f3-461a-98fb-33775f3f39e2",
+      "common_code": "Common 2",
+      "dataset": "scores",
+      "variable": "visit",
+      "label": "Study Visit",
+      "type": "Character",
+      "values": "BL; V02; V04",
+      "description": "Baseline, month 6 and month 12."
+    },
+    {
+      "variable_id": "8e20752e-d26a-47e4-9159-7523da004c5d",
+      "common_code": "Common 2",
+      "dataset": "scores",
+      "variable": "score",
+      "label": "Cognitive Total Score",
+      "type": "Numeric",
+      "values": "0–30",
+      "description": "Cognitive assessment score."
+    },
+    {
+      "variable_id": "279b2717-c0b7-4f55-9dd5-12e3ef7b589e",
+      "common_code": "Common 2",
+      "dataset": "cognitive",
+      "variable": "patno",
+      "label": "Participant ID",
+      "type": "Numeric",
+      "values": "",
+      "description": "Unique participant identifier."
+    },
+    {
+      "variable_id": "c63fb7df-4713-4a6b-8745-35e2d728c20f",
+      "common_code": "Common 2",
+      "dataset": "cognitive",
+      "variable": "visit",
+      "label": "Study Visit",
+      "type": "Character",
+      "values": "BL; V02; V04",
+      "description": "Baseline, month 6 and month 12."
+    },
+    {
+      "variable_id": "1b47f0d1-b4ad-480f-ade3-653fea02f004",
+      "common_code": "Common 2",
+      "dataset": "cognitive",
+      "variable": "cognitive_score",
+      "label": "Cognitive Score",
+      "type": "Numeric",
+      "values": "0–30",
+      "description": "Cognitive assessment score."
+    },
+    {
+      "variable_id": "51f8bf56-cb7d-4d9b-b566-ae4048cc2b24",
+      "common_code": "Common 2",
+      "dataset": "cognitive",
+      "variable": "cognitive_status",
+      "label": "Cognitive Status",
+      "type": "Character",
+      "values": "Normal; Impaired",
+      "description": "Impaired if score is below 26."
+    },
+    {
+      "variable_id": "ee3993c5-515f-477f-b45a-42cccba73aa1",
+      "common_code": "Common 3",
+      "dataset": "baseline",
+      "variable": "patno",
+      "label": "Participant ID",
+      "type": "Numeric",
+      "values": "",
+      "description": "Unique participant identifier."
+    },
+    {
+      "variable_id": "73b10f55-e02d-4e81-a1d6-65462f15b250",
+      "common_code": "Common 3",
+      "dataset": "baseline",
+      "variable": "disease_stage",
+      "label": "Disease Stage",
+      "type": "Character",
+      "values": "Early; Moderate; Advanced",
+      "description": "Baseline disease stage."
+    },
+    {
+      "variable_id": "6b2b080f-e391-4e02-b93f-ff87b663ddd8",
+      "common_code": "Common 3",
+      "dataset": "biomarkers",
+      "variable": "patno",
+      "label": "Participant ID",
+      "type": "Numeric",
+      "values": "",
+      "description": "Unique participant identifier."
+    },
+    {
+      "variable_id": "d35e37dc-0c50-463b-829c-850a5ef72d03",
+      "common_code": "Common 3",
+      "dataset": "biomarkers",
+      "variable": "visit",
+      "label": "Study Visit",
+      "type": "Character",
+      "values": "BL; V02; V04",
+      "description": "Baseline, month 6 and month 12."
+    },
+    {
+      "variable_id": "5aff6882-e46e-4499-8eaa-a57e4c3f3dea",
+      "common_code": "Common 3",
+      "dataset": "biomarkers",
+      "variable": "biomarker_level",
+      "label": "Alpha-synuclein Concentration (pg/mL)",
+      "type": "Numeric",
+      "values": "",
+      "description": "Measured biomarker concentration."
+    },
+    {
+      "variable_id": "1799c5c1-a1f6-4499-b40c-9f37cd11141d",
+      "common_code": "",
       "dataset": "clinical",
       "variable": "patno",
       "label": "Participant ID",
@@ -12,6 +204,8 @@
       "description": "Unique participant identifier."
     },
     {
+      "variable_id": "7c46a6a8-abad-4a55-bf4f-90f47fa3559f",
+      "common_code": "",
       "dataset": "clinical",
       "variable": "visit",
       "label": "Study Visit",
@@ -20,6 +214,8 @@
       "description": "Scheduled visit in the sample data."
     },
     {
+      "variable_id": "a575653b-835e-4280-b019-b291c22815df",
+      "common_code": "",
       "dataset": "clinical",
       "variable": "age",
       "label": "Age at Visit (years)",
@@ -28,6 +224,8 @@
       "description": "Age in years at the visit."
     },
     {
+      "variable_id": "4081bd71-6f15-4225-a6a0-cad0165ca3b1",
+      "common_code": "",
       "dataset": "clinical",
       "variable": "moca",
       "label": "Montreal Cognitive Assessment (MoCA)",
@@ -36,6 +234,8 @@
       "description": "Higher scores indicate better cognition."
     },
     {
+      "variable_id": "7f200327-eba6-4965-b0e6-baaf5badf375",
+      "common_code": "",
       "dataset": "clinical",
       "variable": "updrs3_score",
       "label": "MDS-UPDRS Part III Score",
@@ -44,6 +244,8 @@
       "description": "Motor examination total score."
     },
     {
+      "variable_id": "51965558-13ab-45a8-be84-8f2b6b429e69",
+      "common_code": "",
       "dataset": "clinical",
       "variable": "result",
       "label": "Clinical Assessment Result",
@@ -52,6 +254,8 @@
       "description": "Clinical assessment result."
     },
     {
+      "variable_id": "8f397c8c-cabd-4fe3-bbcd-996ebf7ccbd0",
+      "common_code": "",
       "dataset": "clinical",
       "variable": "visit_date",
       "label": "Clinical Visit Date",
@@ -60,6 +264,8 @@
       "description": "Date of clinical visit."
     },
     {
+      "variable_id": "65791f69-8076-489a-8bc2-65bc555f456f",
+      "common_code": "",
       "dataset": "demographics",
       "variable": "patno",
       "label": "Participant ID",
@@ -68,6 +274,8 @@
       "description": "Unique participant identifier."
     },
     {
+      "variable_id": "b1be8ca2-7f87-4417-9924-b7b81dd6bdf8",
+      "common_code": "",
       "dataset": "demographics",
       "variable": "age",
       "label": "Age at Baseline (years)",
@@ -76,6 +284,8 @@
       "description": "Age in years at baseline."
     },
     {
+      "variable_id": "e12a85c6-7e79-4fbb-a52e-83be132f2075",
+      "common_code": "",
       "dataset": "demographics",
       "variable": "gen",
       "label": "Sex",
@@ -84,6 +294,8 @@
       "description": "Participant sex."
     },
     {
+      "variable_id": "233466a1-1f86-4c2b-82f0-663839df9f2b",
+      "common_code": "",
       "dataset": "demographics",
       "variable": "educ",
       "label": "Education (years)",
@@ -92,6 +304,8 @@
       "description": "Years of formal education."
     },
     {
+      "variable_id": "d3792cb1-3cb9-4005-a65e-869c7c59e853",
+      "common_code": "",
       "dataset": "demographics",
       "variable": "race",
       "label": "Race",
@@ -100,6 +314,8 @@
       "description": "Race categories in the sample data."
     },
     {
+      "variable_id": "f51f1902-6d62-4243-b9d0-83ffdf3bd0ab",
+      "common_code": "",
       "dataset": "demographics",
       "variable": "site",
       "label": "Study Site",
@@ -108,6 +324,8 @@
       "description": "Study site in the sample data."
     },
     {
+      "variable_id": "af74e194-7954-45a4-88d8-0da75bbaf8a0",
+      "common_code": "",
       "dataset": "laboratory",
       "variable": "patno",
       "label": "Participant ID",
@@ -116,6 +334,8 @@
       "description": "Unique participant identifier."
     },
     {
+      "variable_id": "895fe6f0-01bd-48cc-9858-5cddce007fac",
+      "common_code": "",
       "dataset": "laboratory",
       "variable": "visit",
       "label": "Study Visit",
@@ -124,6 +344,8 @@
       "description": "Scheduled visit in the sample data."
     },
     {
+      "variable_id": "52132483-eb36-4379-9508-4cd6a713a38c",
+      "common_code": "",
       "dataset": "laboratory",
       "variable": "testname",
       "label": "Laboratory Test Name",
@@ -132,6 +354,8 @@
       "description": "Laboratory test in the sample data."
     },
     {
+      "variable_id": "d8172ed9-e6fc-4123-9110-3194c1a5b528",
+      "common_code": "",
       "dataset": "laboratory",
       "variable": "result",
       "label": "Laboratory Test Result",
@@ -140,6 +364,8 @@
       "description": "Measured laboratory result."
     },
     {
+      "variable_id": "6c883c13-7f40-471f-9a60-517aa21646d5",
+      "common_code": "",
       "dataset": "laboratory",
       "variable": "unit",
       "label": "Measurement Unit",
@@ -148,6 +374,8 @@
       "description": "Unit of measurement in the sample data."
     },
     {
+      "variable_id": "795b5cfa-8866-434d-801e-075e8d93b734",
+      "common_code": "",
       "dataset": "laboratory",
       "variable": "visit_date",
       "label": "Sample Collection Date",
@@ -156,6 +384,8 @@
       "description": "Date of sample collection."
     },
     {
+      "variable_id": "655e66d3-b0c7-4e86-b879-85e7185645a6",
+      "common_code": "",
       "dataset": "laboratory",
       "variable": "hemolysis",
       "label": "Hemolysis Index",
