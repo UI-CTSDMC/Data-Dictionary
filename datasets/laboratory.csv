@@ -1,0 +1,8 @@
+variable_id,common_code,dataset,variable,label,type,values,description
+af74e194-7954-45a4-88d8-0da75bbaf8a0,,laboratory,patno,Participant ID,Numeric,,Unique participant identifier.
+895fe6f0-01bd-48cc-9858-5cddce007fac,,laboratory,visit,Study Visit,Character,BL = Baseline; V02 = Month 6; V04 = Month 12,Scheduled visit in the sample data.
+52132483-eb36-4379-9508-4cd6a713a38c,,laboratory,testname,Laboratory Test Name,Character,Alpha-synuclein,Laboratory test in the sample data.
+d8172ed9-e6fc-4123-9110-3194c1a5b528,,laboratory,result,Laboratory Test Result,Numeric,,Measured laboratory result.
+6c883c13-7f40-471f-9a60-517aa21646d5,,laboratory,unit,Measurement Unit,Character,pg/mL,Unit of measurement in the sample data.
+795b5cfa-8866-434d-801e-075e8d93b734,,laboratory,visit_date,Sample Collection Date,Date,,Date of sample collection.
+655e66d3-b0c7-4e86-b879-85e7185645a6,,laboratory,hemolysis,Hemolysis Index,Numeric,,Hemolysis index for the sample.

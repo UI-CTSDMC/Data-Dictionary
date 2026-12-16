@@ -1,0 +1,8 @@
+variable_id,common_code,dataset,variable,label,type,values,description
+deef5f00-f15a-480e-8bc0-c29368dbd7b9,Common 1,baseline,patno,Participant ID,Numeric,,Unique participant identifier.
+3ac771a1-2947-4a16-83d3-912be8f26655,Common 1,baseline,age_bl,Age at Baseline (years),Numeric,,Baseline age.
+30f83c39-faf1-4d8b-9289-4f590f914a0d,Common 1,baseline,disease_duration,Disease Duration (years),Numeric,,Years since diagnosis at baseline.
+62df568c-cda3-49eb-b543-388f0d7d61d2,Common 1,scores,patno,Participant ID,Numeric,,Unique participant identifier.
+b74ed949-e299-4e6e-8293-c04cfd9fd1da,Common 1,scores,visit,Study Visit,Character,BL; V02; V04,"Baseline, month 6 and month 12."
+8583e1f9-60f4-4067-a30f-0673d017dab5,Common 1,scores,motor_score,Motor Score,Numeric,0–132,Motor examination score.
+2f169e21-62e4-4365-8812-26770e142154,Common 1,scores,score,Motor Severity Score,Numeric,0–132,Motor severity score.

@@ -1,0 +1,8 @@
+variable_id,common_code,dataset,variable,label,type,values,description
+05b6b18a-1557-48c8-b9f1-099a914b3748,Common 2,scores,patno,Participant ID,Numeric,,Unique participant identifier.
+56786d1f-29f3-461a-98fb-33775f3f39e2,Common 2,scores,visit,Study Visit,Character,BL; V02; V04,"Baseline, month 6 and month 12."
+8e20752e-d26a-47e4-9159-7523da004c5d,Common 2,scores,score,Cognitive Total Score,Numeric,0–30,Cognitive assessment score.
+279b2717-c0b7-4f55-9dd5-12e3ef7b589e,Common 2,cognitive,patno,Participant ID,Numeric,,Unique participant identifier.
+c63fb7df-4713-4a6b-8745-35e2d728c20f,Common 2,cognitive,visit,Study Visit,Character,BL; V02; V04,"Baseline, month 6 and month 12."
+1b47f0d1-b4ad-480f-ade3-653fea02f004,Common 2,cognitive,cognitive_score,Cognitive Score,Numeric,0–30,Cognitive assessment score.
+51f8bf56-cb7d-4d9b-b566-ae4048cc2b24,Common 2,cognitive,cognitive_status,Cognitive Status,Character,Normal; Impaired,Impaired if score is below 26.

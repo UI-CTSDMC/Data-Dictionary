@@ -1,0 +1,7 @@
+variable_id,common_code,dataset,variable,label,type,values,description
+65791f69-8076-489a-8bc2-65bc555f456f,,demographics,patno,Participant ID,Numeric,,Unique participant identifier.
+b1be8ca2-7f87-4417-9924-b7b81dd6bdf8,,demographics,age,Age at Baseline (years),Numeric,,Age in years at baseline.
+e12a85c6-7e79-4fbb-a52e-83be132f2075,,demographics,gen,Sex,Character,Male; Female,Participant sex.
+233466a1-1f86-4c2b-82f0-663839df9f2b,,demographics,educ,Education (years),Numeric,,Years of formal education.
+d3792cb1-3cb9-4005-a65e-869c7c59e853,,demographics,race,Race,Character,White; Asian; Black,Race categories in the sample data.
+f51f1902-6d62-4243-b9d0-83ffdf3bd0ab,,demographics,site,Study Site,Character,Site A; Site B; Site C,Study site in the sample data.

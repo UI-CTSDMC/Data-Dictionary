@@ -1,0 +1,6 @@
+variable_id,common_code,dataset,variable,label,type,values,description
+ee3993c5-515f-477f-b45a-42cccba73aa1,Common 3,baseline,patno,Participant ID,Numeric,,Unique participant identifier.
+73b10f55-e02d-4e81-a1d6-65462f15b250,Common 3,baseline,disease_stage,Disease Stage,Character,Early; Moderate; Advanced,Baseline disease stage.
+6b2b080f-e391-4e02-b93f-ff87b663ddd8,Common 3,biomarkers,patno,Participant ID,Numeric,,Unique participant identifier.
+d35e37dc-0c50-463b-829c-850a5ef72d03,Common 3,biomarkers,visit,Study Visit,Character,BL; V02; V04,"Baseline, month 6 and month 12."
+5aff6882-e46e-4499-8eaa-a57e4c3f3dea,Common 3,biomarkers,biomarker_level,Alpha-synuclein Concentration (pg/mL),Numeric,,Measured biomarker concentration.

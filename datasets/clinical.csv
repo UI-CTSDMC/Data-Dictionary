@@ -1,0 +1,8 @@
+variable_id,common_code,dataset,variable,label,type,values,description
+1799c5c1-a1f6-4499-b40c-9f37cd11141d,,clinical,patno,Participant ID,Numeric,,Unique participant identifier.
+7c46a6a8-abad-4a55-bf4f-90f47fa3559f,,clinical,visit,Study Visit,Character,BL = Baseline; V02 = Month 6; V04 = Month 12,Scheduled visit in the sample data.
+a575653b-835e-4280-b019-b291c22815df,,clinical,age,Age at Visit (years),Numeric,,Age in years at the visit.
+4081bd71-6f15-4225-a6a0-cad0165ca3b1,,clinical,moca,Montreal Cognitive Assessment (MoCA),Numeric,0-30,Higher scores indicate better cognition.
+7f200327-eba6-4965-b0e6-baaf5badf375,,clinical,updrs3_score,MDS-UPDRS Part III Score,Numeric,0–132,Motor examination total score.
+51965558-13ab-45a8-be84-8f2b6b429e69,,clinical,result,Clinical Assessment Result,Character,Normal; Abnormal,Clinical assessment result.
+8f397c8c-cabd-4fe3-bbcd-996ebf7ccbd0,,clinical,visit_date,Clinical Visit Date,Date,,Date of clinical visit.
