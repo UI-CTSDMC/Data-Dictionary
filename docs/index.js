@@ -72,6 +72,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     const addVariable = document.getElementById("add-variable");
     const addDataset = document.getElementById("add-dataset");
+    const addCommonCode = document.getElementById("add-common-code");
+    const editCommonCode = document.getElementById("edit-common-code");
 
     const editTitle = document.getElementById("edit-title");
     const editSubtitle = document.getElementById("edit-subtitle");
@@ -199,7 +201,16 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     function selectedScope() {
-        return addDataset.value ? JSON.parse(addDataset.value) : ["", ""];
+        return [addCommonCode.value === "independent" ? "" : addCommonCode.value.slice(5), addDataset.value];
+    }
+
+    function populateAddDatasets(preferred = "") {
+        const code = selectedScope()[0];
+        const datasets = [...new Set(allRecords.filter(item => item.common_code === code)
+            .map(item => item.dataset).filter(Boolean))].sort(collator.compare);
+        addDataset.replaceChildren(new Option("Select dataset", ""));
+        datasets.forEach(dataset => addDataset.add(new Option(dataset, dataset)));
+        addDataset.value = datasets.includes(preferred) ? preferred : "";
     }
 
     function populateFilters() {
@@ -1309,22 +1320,28 @@ function openChangeDialog(mode, record = null) {
     editSubtitle.textContent = subtitles[mode];
 
 
-    // Configure dataset field
-
+    // Configure separate Common Code and Dataset fields
+    editCommonCode.hidden = isAdd;
+    editCommonCode.disabled = isAdd;
+    addCommonCode.hidden = !isAdd;
+    addCommonCode.disabled = !isAdd;
+    editCommonCode.value = record ? (record.common_code || "Independent Dataset") : "";
+    editForm.querySelector('#common-code-label').htmlFor = isAdd ? "add-common-code" : "edit-common-code";
+    editForm.querySelector('label[for="edit-dataset"]').textContent = isAdd ? "Dataset *" : "Dataset";
     editDataset.hidden = isAdd;
     editDataset.disabled = isAdd;
-
     addDataset.hidden = !isAdd;
     addDataset.disabled = !isAdd;
     addDataset.required = isAdd;
+    editDataset.value = record?.dataset ?? "";
 
-    editDataset.value = record ? scopeLabel(record) : "";
-
-    const scopes = [...new Map(allRecords.map(item => [scopeKey(item), item])).values()].sort((a, b) => collator.compare(scopeLabel(a), scopeLabel(b)));
-    addDataset.replaceChildren(new Option("Select dataset / common code", ""));
-    scopes.forEach(item => addDataset.add(new Option(scopeLabel(item), scopeKey(item))));
-    const matching = scopes.filter(item => datasetFilter.value && item.dataset === datasetFilter.value && (!commonFilter.value || (commonFilter.value === "independent" ? !item.common_code : commonFilter.value === "code:" + item.common_code)));
-    addDataset.value = isAdd && matching.length === 1 ? scopeKey(matching[0]) : "";
+    if (isAdd) {
+        addCommonCode.replaceChildren(new Option("Independent Dataset", "independent"));
+        [...new Set(allRecords.map(item => item.common_code).filter(Boolean))]
+            .sort(collator.compare).forEach(code => addCommonCode.add(new Option(code, "code:" + code)));
+        addCommonCode.value = commonFilter.value || "independent";
+        populateAddDatasets(datasetFilter.value);
+    }
 
 
     // Configure variable field
@@ -1618,6 +1635,11 @@ addVariable.addEventListener("click", () => {
 
 
 // Form events
+
+addCommonCode.addEventListener("change", () => {
+    populateAddDatasets();
+    validateEditForm();
+});
 
 editForm.addEventListener("input", validateEditForm);
 
@@ -2086,7 +2108,9 @@ function editPendingRequest(request) {
         editingPendingId = request.id;
 
         newVariableId = request.variable_id;
-        addDataset.value = scopeKey(request);
+        addCommonCode.value = request.common_code ? "code:" + request.common_code : "independent";
+        populateAddDatasets(request.dataset);
+        addCommonCode.disabled = true;
         addDataset.disabled = true;
 
         editVariable.value = request.variable;

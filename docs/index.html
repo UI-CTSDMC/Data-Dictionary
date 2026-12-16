@@ -241,6 +241,12 @@
         <div class="edit-grid">
 
             <div class="edit-field">
+                <label id="common-code-label" for="edit-common-code">Common Code</label>
+                <input id="edit-common-code" readonly>
+                <select id="add-common-code" aria-labelledby="common-code-label" hidden disabled></select>
+            </div>
+
+            <div class="edit-field">
 
                 <label for="edit-dataset">Dataset</label>
 
@@ -253,14 +259,11 @@
 
             </div>
 
-            <div class="edit-field">
+        </div>
 
-                <label for="edit-variable">Variable</label>
-
-                <input id="edit-variable" required readonly>
-
-            </div>
-
+        <div class="edit-field">
+            <label for="edit-variable">Variable</label>
+            <input id="edit-variable" required readonly>
         </div>
 
         <div id="variable-details">
