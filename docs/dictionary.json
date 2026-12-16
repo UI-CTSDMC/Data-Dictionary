@@ -1,7 +1,7 @@
 {
-  "last_updated": "2026-12-16T20:49:24Z",
+  "last_updated": "2026-12-16T20:55:01Z",
   "total_datasets": 9,
-  "total_variables": 41,
+  "total_variables": 40,
   "variables": [
     {
       "variable_id": "deef5f00-f15a-480e-8bc0-c29368dbd7b9",
@@ -72,16 +72,6 @@
       "type": "Numeric",
       "values": "0–132",
       "description": "Motor severity score."
-    },
-    {
-      "variable_id": "7fdaa790-d38a-4c26-8152-7338b72ee639",
-      "common_code": "Common 1",
-      "dataset": "baseline",
-      "variable": "var_2",
-      "label": "Variable 2",
-      "type": "Numeric",
-      "values": "",
-      "description": ""
     },
     {
       "variable_id": "05b6b18a-1557-48c8-b9f1-099a914b3748",
