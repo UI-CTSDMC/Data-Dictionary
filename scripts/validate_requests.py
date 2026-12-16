@@ -6,7 +6,13 @@ from pathlib import Path
 from collections import Counter
 
 FIELDS = ("variable", "label", "type", "values", "description")
-RECORD_FIELDS = ("dataset", *FIELDS)
+RECORD_FIELDS = ("variable_id", "common_code", "dataset", *FIELDS)
+
+def scope(record):
+    return (record["common_code"], record["dataset"])
+
+def identity_keys(record):
+    return {("id", normalize(record["variable_id"])), ("name", normalize(record["common_code"]), normalize(record["dataset"]), normalize(record["variable"]))}
 DATASET_DIR = Path("datasets")
 
 
@@ -20,36 +26,25 @@ def normalize(value):
 
 def load_dictionary():
     dictionary = {}
-
+    ids = set()
     for path in sorted(DATASET_DIR.glob("*.csv")):
-        dataset = path.stem
-
         with path.open(encoding="utf-8-sig", newline="") as file:
             reader = csv.DictReader(file)
-
-            if reader.fieldnames != list(FIELDS):
+            if reader.fieldnames != list(RECORD_FIELDS):
                 raise ValueError(f"Invalid CSV columns: {path.name}")
-
-            records = {}
-
             for row in reader:
-                if None in row or any(v is None for v in row.values()):
-                    raise ValueError(f"Invalid CSV row: {path.name}")
-
+                validate_record(row)
+                if (row["common_code"] or row["dataset"]) != path.stem:
+                    raise ValueError(f"Incorrect sheet assignment: {path.name}")
+                uid = normalize(row["variable_id"])
                 key = normalize(row["variable"])
-
-                if not key or key in records:
-                    raise ValueError(
-                        f"Missing or duplicate variable: {path.name}"
-                    )
-
-                records[key] = {"dataset": dataset, **row}
-
-            dictionary[dataset] = records
-
+                records = dictionary.setdefault(scope(row), {})
+                if not uid or not key or not row["dataset"].strip() or uid in ids or key in records:
+                    raise ValueError(f"Missing or duplicate identity: {path.name}")
+                ids.add(uid)
+                records[key] = row
     if not dictionary:
         raise ValueError("No dictionary datasets found.")
-
     return dictionary
 
 
@@ -105,7 +100,7 @@ def validate_request(request, dictionary, allowed_types):
         raise ValueError("Invalid request structure.")
 
     required = (
-        "id", "action", "dataset", "variable",
+        "id", "action", "variable_id", "dataset", "variable",
         "reason", "created_at", "updated_at"
     )
 
@@ -117,7 +112,9 @@ def validate_request(request, dictionary, allowed_types):
             raise ValueError(f"Missing or invalid field: {field}")
 
     action = request["action"]
-    dataset = request["dataset"]
+    if not isinstance(request.get("common_code"), str):
+        raise ValueError("Missing or invalid common_code.")
+    dataset = scope(request)
     variable = request["variable"]
     key = normalize(variable)
 
@@ -136,13 +133,16 @@ def validate_request(request, dictionary, allowed_types):
         validate_record(proposed)
 
         if (
-            proposed["dataset"] != dataset
+            scope(proposed) != dataset
+            or proposed["variable_id"] != request["variable_id"]
             or proposed["variable"] != variable
         ):
             raise ValueError("Inconsistent proposed record.")
 
         if key in records:
             raise ValueError("Variable already exists.")
+        if any(normalize(r["variable_id"]) == normalize(request["variable_id"]) for group in dictionary.values() for r in group.values()):
+            raise ValueError("Variable ID already exists.")
 
     # Validate Edit and Delete
 
@@ -155,7 +155,7 @@ def validate_request(request, dictionary, allowed_types):
 
         current = records[key]
 
-        if original != current:
+        if original != current or current["variable_id"] != request["variable_id"]:
             raise ValueError(
                 "The original record has changed. "
                 "Review the latest dictionary and resubmit."
@@ -274,16 +274,12 @@ def main():
             if request_ids[request["id"]] > 1:
                 raise ValueError("Duplicate request ID.")
 
-            dataset = request["dataset"]
+            dataset = scope(request)
 
-            keys = {
-                (dataset, normalize(request["variable"]))
-            }
+            keys = identity_keys(request)
 
             if proposed is not None:
-                keys.add(
-                    (dataset, normalize(proposed["variable"]))
-                )
+                keys.update(identity_keys(proposed))
 
                 label_key = (
                     dataset, normalize(proposed["label"])

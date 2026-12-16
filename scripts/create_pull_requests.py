@@ -9,7 +9,7 @@ import subprocess
 from pathlib import Path
 
 from validate_requests import (
-    FIELDS,
+    FIELDS, RECORD_FIELDS, identity_keys,
     normalize,
     load_dictionary,
     validate_request
@@ -67,21 +67,11 @@ def request_fingerprint(request):
 # ==================================================
 
 def affected_keys(request):
-    dataset = normalize(request["dataset"])
-
-    keys = {
-        (dataset, normalize(request["variable"]))
-    }
-
+    keys = identity_keys(request)
     if request["action"] == "edit":
         rename = request["changes"].get("variable")
-
         if rename:
-            keys.add((
-                dataset,
-                normalize(rename["new"])
-            ))
-
+            keys.update(identity_keys({**request, "variable": rename["new"]}))
     return sorted(keys)
 
 
@@ -147,7 +137,7 @@ def apply_request(request, proposed):
         for path in Path("datasets").glob("*.csv")
     }
 
-    path = paths[request["dataset"]]
+    path = paths[request["common_code"] or request["dataset"]]
     original = path.read_bytes()
 
     bom = (
@@ -159,7 +149,7 @@ def apply_request(request, proposed):
     text = original.decode("utf-8-sig")
     records = csv_records(text)
 
-    if not records or records[0][0] != list(FIELDS):
+    if not records or records[0][0] != list(RECORD_FIELDS):
         raise ValueError("Invalid CSV header.")
 
     ending = next(
@@ -175,7 +165,7 @@ def apply_request(request, proposed):
     matched = 0
 
     action = request["action"]
-    target = normalize(request["variable"])
+    target = normalize(request["variable_id"])
 
     for values, raw in records[1:]:
 
@@ -183,7 +173,7 @@ def apply_request(request, proposed):
             output.append(raw)
             continue
 
-        if len(values) != len(FIELDS):
+        if len(values) != len(RECORD_FIELDS):
             raise ValueError("Invalid CSV record.")
 
         if normalize(values[0]) != target:
@@ -198,7 +188,7 @@ def apply_request(request, proposed):
         if action == "edit":
             output.append(
                 encode_record(
-                    [proposed[field] for field in FIELDS],
+                    [proposed[field] for field in RECORD_FIELDS],
                     record_ending(raw)
                 )
             )
@@ -217,7 +207,7 @@ def apply_request(request, proposed):
 
         output.append(
             encode_record(
-                [proposed[field] for field in FIELDS],
+                [proposed[field] for field in RECORD_FIELDS],
                 ending
             )
         )
@@ -514,6 +504,8 @@ def create_pr_body(request, warnings, metadata):
         f"- **Requested by:** {safe(metadata['requester'])}",
         f"- **Source Issue:** #{metadata['issue_number']}",
         f"- **Action:** {action.upper()}",
+        f"- **Common Code:** {safe(request['common_code'] or 'Independent')}",
+        f"- **Variable ID:** {safe(request['variable_id'])}",
         f"- **Dataset:** {safe(request['dataset'])}",
         f"- **Variable:** {safe(request['variable'])}",
         f"- **Request ID:** {safe(request['id'])}",
@@ -823,6 +815,7 @@ def main():
             "id": request.get("id", ""),
             "action": request.get("action", ""),
             "dataset": request.get("dataset", ""),
+            "common_code": request.get("common_code", ""),
             "variable": request.get("variable", "")
         }
 
