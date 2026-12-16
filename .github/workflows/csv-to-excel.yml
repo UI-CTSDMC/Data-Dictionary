@@ -75,9 +75,10 @@ jobs:
 
           template = workbook["dataset_name"]
 
-          expected_columns = [
-              cell.value for cell in template[1]
-          ]
+          input_columns = [cell.value for cell in template[1]]
+          if input_columns != ["common_code", "dataset", "variable", "label", "type", "values", "description"]:
+              raise ValueError("Unexpected template columns.")
+          expected_columns = ["variable_id", *input_columns]
 
           for file in files:
 
@@ -96,6 +97,22 @@ jobs:
               sheet.sheet_view.showGridLines = (
                   template.sheet_view.showGridLines
               )
+
+              # Add the system-managed ID column to the output only.
+              sheet.insert_cols(1)
+              from openpyxl.utils import get_column_letter
+              for index in range(len(input_columns), 0, -1):
+                  source = get_column_letter(index)
+                  target = get_column_letter(index + 1)
+                  sheet.column_dimensions[target].width = template.column_dimensions[source].width
+              sheet.column_dimensions["A"].width = 38
+              sheet.column_dimensions["A"].hidden = True
+              sheet["A1"] = "variable_id"
+              sheet["A1"]._style = copy(template["A1"]._style)
+              sheet["A2"]._style = copy(template["A2"]._style)
+              for validation in sheet.data_validations.dataValidation:
+                  if validation.type == "list":
+                      validation.sqref = "F2:F10000"
 
               # Read CSV data
               with file.open(
@@ -133,7 +150,7 @@ jobs:
                               cell._style = copy(
                                   template.cell(
                                       row=2,
-                                      column=col_number
+                                      column=max(1, col_number - 1)
                                   )._style
                               )
 
@@ -147,7 +164,7 @@ jobs:
               # Extend type dropdown when necessary
               for validation in sheet.data_validations.dataValidation:
                   if validation.type == "list":
-                      validation.add(f"C2:C{max(1000, row_number - 1)}")
+                      validation.add(f"F2:F{max(10000, row_number - 1)}")
 
               print(f"Created sheet: {sheet.title}")
 
@@ -201,7 +218,9 @@ jobs:
                           continue
 
                       records.append({
-                          "dataset": file.stem,
+                          "variable_id": row["variable_id"],
+                          "common_code": row["common_code"],
+                          "dataset": row["dataset"],
                           "variable": row["variable"],
                           "label": row["label"],
                           "type": row["type"],
@@ -209,9 +228,10 @@ jobs:
                           "description": row["description"]
                       })
 
+          dataset_count = len({(r["common_code"], r["dataset"]) for r in records})
           dictionary = {
               "last_updated": last_updated,
-              "total_datasets": len(files),
+              "total_datasets": dataset_count,
               "total_variables": len(records),
               "variables": records
           }
@@ -228,7 +248,7 @@ jobs:
               )
 
           print(f"Last updated: {last_updated}")
-          print(f"Total datasets: {len(files)}")
+          print(f"Total datasets: {dataset_count}")
           print(f"Total variables: {len(records)}")
           print("Website dictionary JSON generated successfully.")
 

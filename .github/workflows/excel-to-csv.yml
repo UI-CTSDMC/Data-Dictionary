@@ -37,7 +37,27 @@ jobs:
           output_dir = Path("datasets")
           output_dir.mkdir(exist_ok=True)
 
+          expected = ["variable_id", "common_code", "dataset", "variable",
+                      "label", "type", "values", "description"]
+          seen_ids = set()
+          seen_keys = set()
           for sheet in workbook.worksheets:
+              rows = iter(sheet.values)
+              if list(next(rows)) != expected:
+                  raise ValueError(f"Invalid columns: {sheet.title}")
+              for row in rows:
+                  if not any(v is not None for v in row):
+                      continue
+                  uid, common, dataset, variable, *_ = row
+                  if not all(isinstance(v, str) and v.strip() for v in (uid, dataset, variable)):
+                      raise ValueError(f"Missing identity: {sheet.title}")
+                  if (common or dataset) != sheet.title:
+                      raise ValueError(f"Incorrect sheet assignment: {sheet.title}")
+                  key = tuple(str(v or "").strip().casefold() for v in (common, dataset, variable))
+                  if uid.casefold() in seen_ids or key in seen_keys:
+                      raise ValueError(f"Duplicate identity: {sheet.title}")
+                  seen_ids.add(uid.casefold())
+                  seen_keys.add(key)
               output_file = output_dir / f"{sheet.title}.csv"
 
               if output_file.exists():

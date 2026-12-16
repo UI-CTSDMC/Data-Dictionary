@@ -132,13 +132,14 @@ jobs:
 
               action = safe(request.get("action", "Unknown")).upper()
               dataset = safe(request.get("dataset", "Unknown"))
+              common = safe(request.get("common_code") or "Independent")
               variable = safe(request.get("variable", "Unknown"))
 
               status = "Valid" if result["status"] == "valid" else "Invalid"
               symbol = "✅" if result["status"] == "valid" else "❌"
 
               lines.extend([
-                  f"### {index}. {action} — {dataset} / {variable}",
+                  f"### {index}. {action} — {common} / {dataset} / {variable}",
                   f"{symbol} **{status}**",
                   ""
               ])
@@ -200,11 +201,12 @@ jobs:
 
               action = safe(result.get("action", "Unknown")).upper()
               dataset = safe(result.get("dataset", "Unknown"))
+              common = safe(result.get("common_code") or "Independent")
               variable = safe(result.get("variable", "Unknown"))
               status = result["status"]
 
               lines.extend([
-                  f"### {index}. {action} — {dataset} / {variable}",
+                  f"### {index}. {action} — {common} / {dataset} / {variable}",
                   ""
               ])
 
