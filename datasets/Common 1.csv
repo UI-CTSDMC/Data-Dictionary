@@ -6,3 +6,4 @@ deef5f00-f15a-480e-8bc0-c29368dbd7b9,Common 1,baseline,patno,Participant ID,Nume
 b74ed949-e299-4e6e-8293-c04cfd9fd1da,Common 1,scores,visit,Study Visit,Character,BL; V02; V04,"Baseline, month 6 and month 12."
 8583e1f9-60f4-4067-a30f-0673d017dab5,Common 1,scores,motor_score,Motor Score,Numeric,0–132,Motor examination score.
 2f169e21-62e4-4365-8812-26770e142154,Common 1,scores,score,Motor Severity Score,Numeric,0–132,Motor severity score.
+7fdaa790-d38a-4c26-8152-7338b72ee639,Common 1,baseline,var_2,Variable 2,Numeric,,
