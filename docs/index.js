@@ -206,21 +206,11 @@ document.addEventListener("DOMContentLoaded", async () => {
         commonFilter.add(new Option("Independent datasets", "independent"));
         [...new Set(allRecords.map(record => record.common_code).filter(Boolean))].sort(collator.compare).forEach(code => commonFilter.add(new Option(code, "code:" + code)));
 
-        const datasets = [...new Set(
-            allRecords.map(record => record.dataset).filter(Boolean)
-        )].sort((a, b) => a.localeCompare(b));
+        populateDatasetFilter();
 
         const types = [...new Set(
             allRecords.map(record => record.type).filter(Boolean)
         )].sort((a, b) => a.localeCompare(b));
-
-        datasets.forEach(dataset => {
-
-            datasetFilter.add(
-                new Option(dataset, dataset)
-            );
-
-        });
 
         types.forEach(type => {
 
@@ -233,6 +223,38 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
 
+    // Dataset options follow the selected Common Code.
+    function matchesCommonScope(record) {
+        const common = commonFilter.value;
+        return !common || (common === "independent"
+            ? !record.common_code
+            : common === "code:" + record.common_code);
+    }
+
+    function populateDatasetFilter() {
+        const previous = datasetFilter.value;
+        const datasets = [...new Set(allRecords
+            .filter(matchesCommonScope)
+            .map(record => record.dataset).filter(Boolean))]
+            .sort(collator.compare);
+
+        datasetFilter.replaceChildren(new Option("All Datasets", ""));
+        datasets.forEach(dataset => datasetFilter.add(new Option(dataset, dataset)));
+        datasetFilter.value = datasets.includes(previous) ? previous : "";
+
+        // Remove incompatible Dataset header selections when scope changes.
+        if (columnFilters.has("dataset")) {
+            const selected = [...columnFilters.get("dataset")]
+                .filter(dataset => datasets.includes(dataset));
+            if (!selected.length || selected.length === datasets.length) {
+                columnFilters.delete("dataset");
+            } else {
+                columnFilters.set("dataset", new Set(selected));
+            }
+        }
+    }
+
+
     // Apply search and filters
 
     function applyFilters() {
@@ -240,7 +262,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         const search = searchInput.value.trim().toLowerCase();
 
         const dataset = datasetFilter.value;
-        const common = commonFilter.value;
         const type = typeFilter.value;
 
         filteredRecords = allRecords.filter(record => {
@@ -259,7 +280,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             const matchesType =
                 !type || record.type === type;
 
-            return (!common || (common === "independent" ? !record.common_code : common === "code:" + record.common_code)) &&
+            return matchesCommonScope(record) &&
                    matchesSearch &&
                    matchesDataset &&
                    matchesType &&
@@ -498,9 +519,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         // Unique column values
 
         const values = [...new Set(
-            allRecords.map(record =>
-                columnValue(record, column)
-            )
+            (column === "dataset" ? allRecords.filter(matchesCommonScope) : allRecords)
+                .map(record => columnValue(record, column))
         )].sort(collator.compare);
 
         const selected = new Set(
@@ -1153,7 +1173,11 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     // Filter events
 
-    commonFilter.addEventListener("change", applyFilters);
+    commonFilter.addEventListener("change", () => {
+        closeColumnMenu();
+        populateDatasetFilter();
+        applyFilters();
+    });
     datasetFilter.addEventListener("change", applyFilters);
 
     typeFilter.addEventListener("change", applyFilters);
@@ -1169,6 +1193,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         typeFilter.value = "";
 
         columnFilters.clear();
+        populateDatasetFilter();
 
         sortColumn = null;
         sortDirection = 1;
