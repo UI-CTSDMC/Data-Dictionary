@@ -389,15 +389,15 @@ button:disabled {
 
 /* Column appearance */
 
-#dictionary-table td:nth-child(2) {
+#dictionary-table td:nth-child(3) {
     font-weight: 500;
     color: #18202A;
 }
 
-#dictionary-table td:nth-child(1),
-#dictionary-table td:nth-child(4),
+#dictionary-table td:nth-child(2),
 #dictionary-table td:nth-child(5),
-#dictionary-table td:nth-child(6) {
+#dictionary-table td:nth-child(6),
+#dictionary-table td:nth-child(7) {
     color: var(--text-secondary);
 }
 
@@ -1193,7 +1193,7 @@ button:disabled {
 
 /* Align edit buttons vertically */
 
-#dictionary-table td:nth-child(2) {
+#dictionary-table td:nth-child(3) {
     position: relative;
     padding-right: 48px;
 }
@@ -1276,7 +1276,7 @@ button:disabled {
 
 /* Variable column spacing */
 
-#dictionary-table td:nth-child(2) {
+#dictionary-table td:nth-child(3) {
     padding-right: 20px;
 }
 
@@ -1591,3 +1591,5 @@ button:disabled {
     opacity: 0.45;
     cursor: not-allowed;
 }
+
+#dictionary-table td:nth-child(1) { color: var(--text-secondary); }

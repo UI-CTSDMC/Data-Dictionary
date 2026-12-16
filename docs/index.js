@@ -32,6 +32,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     const searchInput = document.getElementById("search-input");
     const searchButton = document.getElementById("search-button");
+    const commonFilter = document.getElementById("common-filter");
     const datasetFilter = document.getElementById("dataset-filter");
     const typeFilter = document.getElementById("type-filter");
     const clearFilters = document.getElementById("clear-filters");
@@ -94,12 +95,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     const deleteNotice = document.getElementById("delete-notice");
 
     let originalRecord = null;
+    let newVariableId = null;
     let changeMode = null;
 
 
     // Dictionary columns
 
     const columns = [
+        "common_code",
         "dataset",
         "variable",
         "label",
@@ -134,6 +137,10 @@ document.addEventListener("DOMContentLoaded", async () => {
             throw new Error("Invalid dictionary format.");
         }
 
+        const fields = ["variable_id", "common_code", "dataset", "variable", "label", "type", "values", "description"];
+        if (dictionary.variables.some(record => !record || fields.some(field => typeof record[field] !== "string") || !record.variable_id || !record.dataset || !record.variable) || new Set(dictionary.variables.map(record => record.variable_id.toLowerCase())).size !== dictionary.variables.length) {
+            throw new Error("Dictionary schema is outdated or invalid. Regenerate dictionary.json.");
+        }
         allRecords = dictionary.variables;
         filteredRecords = [...allRecords];
 
@@ -183,7 +190,21 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     // Populate filter options
 
+    function scopeKey(record) {
+        return JSON.stringify([record.common_code ?? "", record.dataset ?? ""]);
+    }
+
+    function scopeLabel(record) {
+        return `${record.common_code || "Independent"} / ${record.dataset}`;
+    }
+
+    function selectedScope() {
+        return addDataset.value ? JSON.parse(addDataset.value) : ["", ""];
+    }
+
     function populateFilters() {
+        commonFilter.add(new Option("Independent datasets", "independent"));
+        [...new Set(allRecords.map(record => record.common_code).filter(Boolean))].sort(collator.compare).forEach(code => commonFilter.add(new Option(code, "code:" + code)));
 
         const datasets = [...new Set(
             allRecords.map(record => record.dataset).filter(Boolean)
@@ -219,6 +240,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         const search = searchInput.value.trim().toLowerCase();
 
         const dataset = datasetFilter.value;
+        const common = commonFilter.value;
         const type = typeFilter.value;
 
         filteredRecords = allRecords.filter(record => {
@@ -237,7 +259,8 @@ document.addEventListener("DOMContentLoaded", async () => {
             const matchesType =
                 !type || record.type === type;
 
-            return matchesSearch &&
+            return (!common || (common === "independent" ? !record.common_code : common === "code:" + record.common_code)) &&
+                   matchesSearch &&
                    matchesDataset &&
                    matchesType &&
                    matchesColumnFilters(record);
@@ -873,7 +896,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
                         editButton.setAttribute(
                             "aria-label",
-                            `Edit ${record.dataset} / ${record.variable}`
+                            `Edit ${scopeLabel(record)} / ${record.variable}`
                         );
 
                         editButton.innerHTML = `
@@ -919,7 +942,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
                                 deleteButton.setAttribute(
                                     "aria-label",
-                                    `Delete ${record.dataset} / ${record.variable}`
+                                    `Delete ${scopeLabel(record)} / ${record.variable}`
                                 );
 
                                 deleteButton.innerHTML = `
@@ -1130,6 +1153,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     // Filter events
 
+    commonFilter.addEventListener("change", applyFilters);
     datasetFilter.addEventListener("change", applyFilters);
 
     typeFilter.addEventListener("change", applyFilters);
@@ -1141,6 +1165,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         searchInput.value = "";
         datasetFilter.value = "";
+        commonFilter.value = "";
         typeFilter.value = "";
 
         columnFilters.clear();
@@ -1225,6 +1250,7 @@ function openChangeDialog(mode, record = null) {
 
     changeMode = mode;
     originalRecord = record ? { ...record } : null;
+    newVariableId = mode === "add" ? createRequestId() : null;
 
     const isAdd = mode === "add";
     const isDelete = mode === "delete";
@@ -1267,23 +1293,13 @@ function openChangeDialog(mode, record = null) {
     addDataset.disabled = !isAdd;
     addDataset.required = isAdd;
 
-    editDataset.value = record?.dataset ?? "";
+    editDataset.value = record ? scopeLabel(record) : "";
 
-    const datasets = [...new Set(
-        allRecords.map(item => item.dataset).filter(Boolean)
-    )].sort(collator.compare);
-
-    addDataset.replaceChildren(
-        new Option("Select dataset", "")
-    );
-
-    datasets.forEach(dataset => {
-
-        addDataset.add(new Option(dataset, dataset));
-
-    });
-
-    addDataset.value = isAdd ? datasetFilter.value : "";
+    const scopes = [...new Map(allRecords.map(item => [scopeKey(item), item])).values()].sort((a, b) => collator.compare(scopeLabel(a), scopeLabel(b)));
+    addDataset.replaceChildren(new Option("Select dataset / common code", ""));
+    scopes.forEach(item => addDataset.add(new Option(scopeLabel(item), scopeKey(item))));
+    const matching = scopes.filter(item => datasetFilter.value && item.dataset === datasetFilter.value && (!commonFilter.value || (commonFilter.value === "independent" ? !item.common_code : commonFilter.value === "code:" + item.common_code)));
+    addDataset.value = isAdd && matching.length === 1 ? scopeKey(matching[0]) : "";
 
 
     // Configure variable field
@@ -1358,9 +1374,9 @@ function getProposedRecord() {
 
     return {
 
-        dataset: changeMode === "add"
-            ? addDataset.value
-            : originalRecord.dataset,
+        variable_id: changeMode === "add" ? newVariableId : originalRecord.variable_id,
+        common_code: changeMode === "add" ? selectedScope()[0] : originalRecord.common_code,
+        dataset: changeMode === "add" ? selectedScope()[1] : originalRecord.dataset,
 
         variable: editVariable.value.trim(),
 
@@ -1489,6 +1505,7 @@ function validateEditForm() {
 
     const candidates = [...others, ...pendingOthers]
         .filter(record =>
+            normalize(record.common_code) === normalize(proposed.common_code) &&
             normalize(record.dataset) ===
             normalize(proposed.dataset)
         );
@@ -1617,7 +1634,8 @@ const pendingClear = document.getElementById("pending-clear");
 const pendingClose = document.getElementById("pending-close");
 const pendingSubmit = document.getElementById("pending-submit");
 
-const storageKey = "ctsdmc-data-dictionary-pending-v1";
+const storageKey = "ctsdmc-data-dictionary-pending-v2";
+// Legacy pending requests remain untouched in the v1 storage key.
 
 let pendingChanges = [];
 let editingPendingId = null;
@@ -1681,6 +1699,7 @@ function createRequestId() {
 function getRecordKey(record) {
 
     return JSON.stringify([
+        String(record.common_code ?? "").trim().toLowerCase(),
         String(record.dataset).trim().toLowerCase(),
         String(record.variable).trim().toLowerCase()
     ]);
@@ -1786,6 +1805,9 @@ function loadPendingChanges() {
             if (
                 !request ||
                 typeof request.id !== "string" ||
+                typeof request.variable_id !== "string" ||
+                !request.variable_id ||
+                typeof request.common_code !== "string" ||
                 typeof request.dataset !== "string" ||
                 typeof request.variable !== "string" ||
                 typeof request.reason !== "string" ||
@@ -1961,6 +1983,7 @@ function removePendingRequest(id) {
 // ======================================================
 
 const fieldLabels = {
+    common_code: "Common Code",
     dataset: "Dataset",
     variable: "Variable",
     label: "Label",
@@ -2037,7 +2060,8 @@ function editPendingRequest(request) {
 
         editingPendingId = request.id;
 
-        addDataset.value = request.dataset;
+        newVariableId = request.variable_id;
+        addDataset.value = scopeKey(request);
         addDataset.disabled = true;
 
         editVariable.value = request.variable;
@@ -2131,7 +2155,7 @@ function renderPendingChanges() {
         const action = request.action.toUpperCase();
 
         title.textContent =
-            `${action} — ${request.dataset} / ${request.variable}`;
+            `${action} — ${scopeLabel(request)} / ${request.variable}`;
 
 
         // Request controls
@@ -2168,7 +2192,7 @@ function renderPendingChanges() {
 
             const confirmed = confirm(
                 `Remove the pending request for ` +
-                `${request.dataset} / ${request.variable}?`
+                `${scopeLabel(request)} / ${request.variable}?`
             );
 
             if (!confirmed) {
@@ -2250,9 +2274,9 @@ editForm.addEventListener("submit", event => {
 
         action: changeMode,
 
-        dataset: changeMode === "add"
-            ? addDataset.value
-            : originalRecord.dataset,
+        variable_id: changeMode === "add" ? newVariableId : originalRecord.variable_id,
+        common_code: changeMode === "add" ? selectedScope()[0] : originalRecord.common_code,
+        dataset: changeMode === "add" ? selectedScope()[1] : originalRecord.dataset,
 
         variable: changeMode === "add"
         ? editVariable.value.trim()
@@ -2709,6 +2733,12 @@ async function syncSubmittedRequests() {
 try {
 
     loadPendingChanges();
+    if (localStorage.getItem("ctsdmc-data-dictionary-pending-v1")) {
+        const legacy = JSON.parse(localStorage.getItem("ctsdmc-data-dictionary-pending-v1"));
+        if (Array.isArray(legacy) && legacy.length) {
+            loadingStatus.textContent = "Legacy pending requests are preserved in this browser; review and recreate them for the new dictionary.";
+        }
+    }
 
     updatePendingCount();
 
