@@ -43,9 +43,27 @@ const examples = [
   sheets = c("demographics", "clinical"))`,
 
         sas: `%get_dictionary(
-  sheets = "demographics, clinical");`
+  sheets = ("demographics", "clinical"));`
       },
 
+      {
+        title: "Select a Common Code",
+        description: "Load metadata for all datasets belonging to Common 1.",
+        r: `dic <- get_dictionary(common_code = "Common 1")`,
+        sas: `%get_dictionary(common_code = "Common 1");`
+      },
+      {
+        title: "Select a dataset within a Common Code",
+        description: "Load only baseline metadata from Common 1, not baseline metadata from other Common Codes.",
+        r: `dic <- get_dictionary(common_code = "Common 1", dataset = "baseline")`,
+        sas: `%get_dictionary(common_code = "Common 1", dataset = "baseline");`
+      },
+      {
+        title: "Select an independent dataset",
+        description: "Filter the dictionary to the clinical dataset.",
+        r: `dic <- get_dictionary(dataset = "clinical")`,
+        sas: `%get_dictionary(dataset = "clinical");`
+      },
       {
         title: "Choose an output name",
         description: "Keep a separate dictionary for clinical variables.",
@@ -98,6 +116,14 @@ const examples = [
       },
 
       {
+        title: "Update a label within a Common Code and dataset",
+        description: "With the complete working dictionary loaded, update patno in Common 1 / baseline without targeting the same variable in another Common Code.",
+        r: `dic <- update_dictionary(dic, patno = "Participant Identifier",
+  common_code = "Common 1", dataset = "baseline")`,
+        sas: `%update_dictionary(dic, patno = "Participant Identifier",
+  common_code = "Common 1", dataset = "baseline");`
+      },
+      {
         title: "Update multiple variable labels",
         description: "Add or replace labels for multiple variables in a single call.",
 
@@ -141,6 +167,16 @@ const examples = [
       },
 
       {
+        title: "Retrieve a label within a Common Code and dataset",
+        description: "Resolve a variable name using its Common Code and dataset context.",
+        r: `use_dictionary("patno", dic,
+  common_code = "Common 1", dataset = "baseline")`,
+        sas: `%use_dictionary(patno, dic,
+  common_code = "Common 1", dataset = "baseline", out = variable_label);
+
+%put &variable_label.;`
+      },
+      {
         title: "Retrieve multiple variable labels",
         description: "Get labels for multiple variables. R returns a vector; SAS returns labels separated by a vertical bar.",
 
@@ -164,6 +200,14 @@ const examples = [
         sas: `%use_dictionary(data, dic);`
       },
 
+      {
+        title: "Label columns using a specific Common Code and dataset",
+        description: "Apply labels to baseline data using only the metadata for Common 1 / baseline.",
+        r: `labeled_data <- use_dictionary(baseline, dic,
+  common_code = "Common 1", dataset = "baseline")`,
+        sas: `%use_dictionary(baseline, dic,
+  common_code = "Common 1", dataset = "baseline");`
+      },
       {
         title: "Label selected dataset columns",
         description: "Apply dictionary labels only to the specified columns.",
