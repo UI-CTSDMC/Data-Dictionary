@@ -1,7 +1,7 @@
 {
-  "last_updated": "2026-12-17T15:49:37Z",
+  "last_updated": "2026-12-17T16:07:53Z",
   "total_datasets": 9,
-  "total_variables": 40,
+  "total_variables": 39,
   "variables": [
     {
       "variable_id": "deef5f00-f15a-480e-8bc0-c29368dbd7b9",
@@ -262,16 +262,6 @@
       "type": "Date",
       "values": "",
       "description": "Date of clinical visit."
-    },
-    {
-      "variable_id": "61b1d4e2-d95a-4908-a531-c9b43b3042da",
-      "common_code": "",
-      "dataset": "clinical",
-      "variable": "var_1",
-      "label": "Variable 1",
-      "type": "Numeric",
-      "values": "",
-      "description": ""
     },
     {
       "variable_id": "65791f69-8076-489a-8bc2-65bc555f456f",
