@@ -6,4 +6,3 @@ a575653b-835e-4280-b019-b291c22815df,,clinical,age,Age at Visit (years),Numeric,
 7f200327-eba6-4965-b0e6-baaf5badf375,,clinical,updrs3_score,MDS-UPDRS Part III Score,Numeric,0–132,Motor examination total score.
 51965558-13ab-45a8-be84-8f2b6b429e69,,clinical,result,Clinical Assessment Result,Character,Normal; Abnormal,Clinical assessment result.
 8f397c8c-cabd-4fe3-bbcd-996ebf7ccbd0,,clinical,visit_date,Clinical Visit Date,Date,,Date of clinical visit.
-61b1d4e2-d95a-4908-a531-c9b43b3042da,,clinical,var_1,Variable 1,Numeric,,
